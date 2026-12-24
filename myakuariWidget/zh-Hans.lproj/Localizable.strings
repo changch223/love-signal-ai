@@ -1,0 +1,4 @@
+"widget_name" = "恋爱脉搏";
+"widget_desc" = "显示最新案件的好感度。";
+"widget_empty" = "还没有案件";
+"score_label" = "好感度（AI的推测）";

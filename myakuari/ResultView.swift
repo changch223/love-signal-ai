@@ -135,7 +135,7 @@ struct ResultView: View {
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 8)
-        .background(Theme.bgBottom.opacity(0.96).ignoresSafeArea(edges: .bottom))
+        .background(Theme.bgBottom.ignoresSafeArea(edges: .bottom))
     }
 
     // 共有用の画像（写真は含めず、判定結果だけ）

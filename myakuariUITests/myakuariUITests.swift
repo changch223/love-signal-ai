@@ -2,42 +2,77 @@
 //  myakuariUITests.swift
 //  myakuariUITests
 //
-//  Created by chang chiawei on 2025-04-11.
-//
 
 import XCTest
 
+/// 初めて使う人の流れ。通信は固定の判決に差し替える（COURT_FIXTURE）
 final class myakuariUITests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
-        continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
+    override func setUp() { continueAfterFailure = false }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    private func launch() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment["COURT_FIXTURE"] = "1"
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        return app
     }
 
     @MainActor
-    func testLaunchPerformance() throws {
-        if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
-            // This measures how long it takes to launch your application.
-            measure(metrics: [XCTApplicationLaunchMetric()]) {
-                XCUIApplication().launch()
-            }
-        }
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    @MainActor
+    func testFirstTrialFromPastedChatToSavedCase() {
+        let app = launch()
+
+        // 見本の裁判は、同意も回数もなしで判決まで見られる
+        app.buttons["open_sample"].tap()
+        app.buttons["reveal"].tap()
+        XCTAssertTrue(app.staticTexts["Verdict: mixed signals"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        app.buttons["open_court"].tap()
+        let cta = app.buttons["hearing_cta"]
+        XCTAssertTrue(cta.waitForExistence(timeout: 5))
+        cta.tap()
+        XCTAssertTrue(app.staticTexts["Add a chat first. No trial was used."].waitForExistence(timeout: 3))
+
+        app.buttons["paste_button"].tap()
+        let editor = app.textViews["paste_editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.tap()
+        editor.typeText("Them: Free on Saturday?\nMe: Yes!\nThem: Great")
+        app.buttons["Add"].tap()
+        XCTAssertTrue(app.staticTexts["Is everyone labeled correctly?"].waitForExistence(timeout: 5))
+        cta.tap()
+
+        // 18歳以上と答えるまで、送信に進めない
+        let agree = app.buttons["consent_agree"]
+        XCTAssertTrue(agree.waitForExistence(timeout: 5))
+        XCTAssertFalse(agree.isEnabled)
+        app.switches["consent_adult"].switches.firstMatch.tap()
+        XCTAssertTrue(agree.isEnabled)
+        agree.tap()
+
+        XCTAssertTrue(app.buttons["reveal"].waitForExistence(timeout: 10))
+        shot("trial")
+        app.buttons["reveal"].tap()
+        XCTAssertTrue(app.staticTexts["Verdict: mixed signals"].waitForExistence(timeout: 5))
+        shot("verdict")
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Case files"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["open_sample"].exists)
+        shot("home")
+
+        // 起動し直しても事件簿が残り、全画面広告は出ない
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Case files"].waitForExistence(timeout: 5))
     }
 }

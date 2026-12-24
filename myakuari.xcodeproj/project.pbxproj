@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4ED6C15C25828C9045912C64 /* myakuariWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 06F982AA9C8528F28B541BEC /* myakuariWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		576DBF082DACC10F00BEFED7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 576DBF072DACC10F00BEFED7 /* GoogleMobileAds */; };
 		578B8D672DAA1E3A00573192 /* GoogleGenerativeAI in Frameworks */ = {isa = PBXBuildFile; productRef = 578B8D662DAA1E3A00573192 /* GoogleGenerativeAI */; };
 /* End PBXBuildFile section */
@@ -26,12 +27,35 @@
 			remoteGlobalIDString = 578B8D2E2DAA13F400573192;
 			remoteInfo = myakuari;
 		};
+		9E12FD7280C0DD7927B65C75 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 578B8D272DAA13F400573192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4EBA8DC92AB42C00A2820742;
+			remoteInfo = myakuariWidget;
+		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		019B118761EDC43857F84B70 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4ED6C15C25828C9045912C64 /* myakuariWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		06F982AA9C8528F28B541BEC /* myakuariWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = myakuariWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		578B8D2F2DAA13F400573192 /* myakuari.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = myakuari.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		578B8D422DAA13F500573192 /* myakuariTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = myakuariTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		578B8D4C2DAA13F500573192 /* myakuariUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = myakuariUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF8375430C801B587FCBEB37 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -62,6 +86,13 @@
 			);
 			target = 578B8D2E2DAA13F400573192 /* myakuari */;
 		};
+		7085141880575D26A75B8ABD /* Exceptions for "myakuariWidget" folder in "myakuariWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4EBA8DC92AB42C00A2820742 /* myakuariWidget */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
@@ -89,12 +120,24 @@
 		};
 		578B8D452DAA13F500573192 /* myakuariTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = myakuariTests;
 			sourceTree = "<group>";
 		};
 		578B8D4F2DAA13F500573192 /* myakuariUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = myakuariUITests;
+			sourceTree = "<group>";
+		};
+		D892218F7791997AA48534F5 /* myakuariWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7085141880575D26A75B8ABD /* Exceptions for "myakuariWidget" folder in "myakuariWidget" target */,
+			);
+			path = myakuariWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -123,6 +166,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		86FD7B1CBBE5B3DA7D4D6B0E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -133,6 +183,7 @@
 				578B8D452DAA13F500573192 /* myakuariTests */,
 				578B8D4F2DAA13F500573192 /* myakuariUITests */,
 				578B8D302DAA13F400573192 /* Products */,
+				D892218F7791997AA48534F5 /* myakuariWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -142,6 +193,7 @@
 				578B8D2F2DAA13F400573192 /* myakuari.app */,
 				578B8D422DAA13F500573192 /* myakuariTests.xctest */,
 				578B8D4C2DAA13F500573192 /* myakuariUITests.xctest */,
+				06F982AA9C8528F28B541BEC /* myakuariWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -149,6 +201,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		4EBA8DC92AB42C00A2820742 /* myakuariWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BBC3C51C04092097F3619CBA /* Build configuration list for PBXNativeTarget "myakuariWidget" */;
+			buildPhases = (
+				CA2B3A3B531B76D4450F4835 /* Sources */,
+				86FD7B1CBBE5B3DA7D4D6B0E /* Frameworks */,
+				348CC3424F3BD55BC1F5B24D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D892218F7791997AA48534F5 /* myakuariWidget */,
+			);
+			name = myakuariWidget;
+			productName = myakuariWidget;
+			productReference = 06F982AA9C8528F28B541BEC /* myakuariWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		578B8D2E2DAA13F400573192 /* myakuari */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 578B8D562DAA13F500573192 /* Build configuration list for PBXNativeTarget "myakuari" */;
@@ -156,10 +228,12 @@
 				578B8D2B2DAA13F400573192 /* Sources */,
 				578B8D2C2DAA13F400573192 /* Frameworks */,
 				578B8D2D2DAA13F400573192 /* Resources */,
+				019B118761EDC43857F84B70 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0D51FC09A224541884D40356 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				578B8D312DAA13F400573192 /* myakuari */,
@@ -190,8 +264,6 @@
 				578B8D452DAA13F500573192 /* myakuariTests */,
 			);
 			name = myakuariTests;
-			packageProductDependencies = (
-			);
 			productName = myakuariTests;
 			productReference = 578B8D422DAA13F500573192 /* myakuariTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -213,8 +285,6 @@
 				578B8D4F2DAA13F500573192 /* myakuariUITests */,
 			);
 			name = myakuariUITests;
-			packageProductDependencies = (
-			);
 			productName = myakuariUITests;
 			productReference = 578B8D4C2DAA13F500573192 /* myakuariUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -266,11 +336,19 @@
 				578B8D2E2DAA13F400573192 /* myakuari */,
 				578B8D412DAA13F500573192 /* myakuariTests */,
 				578B8D4B2DAA13F500573192 /* myakuariUITests */,
+				4EBA8DC92AB42C00A2820742 /* myakuariWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		348CC3424F3BD55BC1F5B24D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		578B8D2D2DAA13F400573192 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -316,9 +394,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CA2B3A3B531B76D4450F4835 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0D51FC09A224541884D40356 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = myakuariWidget;
+			target = 4EBA8DC92AB42C00A2820742 /* myakuariWidget */;
+			targetProxy = 9E12FD7280C0DD7927B65C75 /* PBXContainerItemProxy */;
+		};
 		578B8D442DAA13F500573192 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 578B8D2E2DAA13F400573192 /* myakuari */;
@@ -482,7 +573,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = CHIA.myakuari;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -525,7 +616,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 2.0;
+				MARKETING_VERSION = 3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = CHIA.myakuari;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -628,6 +719,58 @@
 			};
 			name = Release;
 		};
+		8BAA13721837A436F2842ED9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = myakuariWidget/myakuariWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MY8WU4892D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = myakuariWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Love Court";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 3.1;
+				PRODUCT_BUNDLE_IDENTIFIER = CHIA.myakuari.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CF3183E159EBB169164486F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = myakuariWidget/myakuariWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MY8WU4892D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = myakuariWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Love Court";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 3.1;
+				PRODUCT_BUNDLE_IDENTIFIER = CHIA.myakuari.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -663,6 +806,15 @@
 			buildConfigurations = (
 				578B8D5D2DAA13F500573192 /* Debug */,
 				578B8D5E2DAA13F500573192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BBC3C51C04092097F3619CBA /* Build configuration list for PBXNativeTarget "myakuariWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF3183E159EBB169164486F7 /* Release */,
+				8BAA13721837A436F2842ED9 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -11,10 +11,13 @@ enum Theme {
     static let ink      = Color(red: 0.35, green: 0.19, blue: 0.22)
     static let sub      = Color(red: 0.58, green: 0.44, blue: 0.47)
     static let pink     = Color(red: 0.95, green: 0.39, blue: 0.55)
+    static let pinkText = Color(red: 0.76, green: 0.17, blue: 0.36)  // 小さい文字用（白地で読める濃さ）
     static let pinkSoft = Color(red: 1.00, green: 0.85, blue: 0.89)
     static let line     = Color(red: 0.95, green: 0.84, blue: 0.86)
     static let bgTop    = Color(red: 1.00, green: 0.89, blue: 0.90)
     static let bgBottom = Color(red: 1.00, green: 0.96, blue: 0.93)
+    static let navy     = Color(red: 0.18, green: 0.23, blue: 0.37)
+    static let navySoft = Color(red: 0.91, green: 0.93, blue: 0.97)
     static let warnBg   = Color(red: 1.00, green: 0.96, blue: 0.90)
     static let warnLine = Color(red: 0.95, green: 0.83, blue: 0.64)
     static let warnInk  = Color(red: 0.42, green: 0.26, blue: 0.00)
@@ -24,29 +27,7 @@ enum Theme {
     }
 }
 
-// 分析回数の共通処理
-enum Chances {
-    /// 日付が変わっていたら無料回数を1回に戻す
-    static func resetDailyIfNeeded() {
-        let defaults = UserDefaults.standard
-        let today = Calendar.current.startOfDay(for: Date())
-        if let last = defaults.object(forKey: "lastFreeResetDate") as? Date {
-            if Calendar.current.compare(today, to: last, toGranularity: .day) == .orderedDescending {
-                defaults.set(1, forKey: "remainingFreeChances")
-                defaults.set(today, forKey: "lastFreeResetDate")
-            }
-        } else {
-            defaults.set(today, forKey: "lastFreeResetDate")
-        }
-    }
-}
-
 enum AdGate {
-    /// バナー・起動時広告は、最初の判定が終わるまで出さない
-    static var showsPassiveAds: Bool {
-        !isScreenshot && UserDefaults.standard.bool(forKey: "hasCompletedAnalysis")
-    }
-
     /// App Store スクリーンショット撮影中か（デバッグビルドのみ true になりうる）
     static var isScreenshot: Bool {
         #if DEBUG
@@ -216,9 +197,10 @@ struct PrivacyLine: View {
 struct AdBanner: View {
     // 最初の判定が終わった時点で表示に切り替わるよう、値を監視する
     @AppStorage("hasCompletedAnalysis") private var hasCompletedAnalysis = false
+    @AppStorage(Chances.proKey) private var isPro = false
 
     var body: some View {
-        if hasCompletedAnalysis && !AdGate.isScreenshot {
+        if hasCompletedAnalysis && !isPro && !AdGate.isScreenshot {
             BannerAdView(adUnitID: "ca-app-pub-9275380963550837/6056788210")
                 .frame(height: 50)
         }

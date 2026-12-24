@@ -1,0 +1,4 @@
+"widget_name" = "Crush pulse";
+"widget_desc" = "Shows the score of your latest case.";
+"widget_empty" = "No cases yet";
+"score_label" = "Interest score (AI's guess)";

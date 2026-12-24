@@ -24,26 +24,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 struct myakuariApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
-
     var body: some Scene {
         WindowGroup {
             rootView
                 // 配色はライト固定
                 .preferredColorScheme(.light)
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(CourtDatabase.container)
+    }
+
+    init() {
+        // 購入の更新を、画面より先に受け取り始める
+        _ = Store.shared
     }
 
     @ViewBuilder
@@ -59,25 +51,16 @@ struct myakuariApp: App {
         #endif
     }
 
-    private var mainView: some View {
-        ContentView()
-            .onAppear {
-                // 起動時広告は、最初の判定が終わったユーザーにだけ出す
-                guard AdGate.showsPassiveAds else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    AppOpenAdManager.shared.loadAd()  // 只需要 loadAd
-                }
-            }
-    }
+    private var mainView: some View { ContentView() }
 }
 
 #if DEBUG
 // MARK: - App Store スクリーンショット撮影用（デバッグビルドのみ）
-// 起動引数 `-shot home|input|loading|result` で各画面をサンプルデータ付きで直接表示する。
+// 起動引数 `-shot <ScreenshotMode>` で各画面をサンプルデータ付きで直接表示する。
 // 環境変数 SHOT_PHOTO に画像パスを渡すと、入力画面の1枚目に使う。
 
 enum ScreenshotMode: String {
-    case home, input, loading, result
+    case home, input, loading, result, evidence, trial, verdict, jury, cases, paywall, consent
 
     static var current: ScreenshotMode? {
         UserDefaults.standard.string(forKey: "shot").flatMap(ScreenshotMode.init)
@@ -150,6 +133,21 @@ struct ScreenshotHost: View {
             NavigationStack { AnalysisView(images: samplePhotos, note: sampleNote, loading: true) }
         case .result:
             NavigationStack { ResultView(result: sampleResult) }
+        case .evidence:
+            NavigationStack { EvidenceView(lines: Sample.lines) }
+        case .trial:
+            NavigationStack { HearingView(lines: Sample.lines, verdict: Sample.verdict, plays: true) }
+        case .verdict:
+            NavigationStack { HearingView(hearing: Sample.savedCase.latest!, plays: false) }
+        case .jury:
+            VerdictShareCard(title: localized(Sample.verdict.titleKey), score: Sample.verdict.score ?? 0,
+                             summary: Sample.verdict.summary!, qr: QRCode.image(for: Links.store))
+        case .cases:
+            NavigationStack { CaseView(file: Sample.savedCase) }
+        case .paywall:
+            PaywallView()
+        case .consent:
+            ConsentView {}
         }
     }
 }

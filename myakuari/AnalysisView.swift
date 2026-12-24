@@ -9,21 +9,13 @@ struct AnalysisResult: Codable {
 }
 
 struct AnalysisView: View {
-    // 免費與額外分析次數
-    @AppStorage("remainingFreeChances") private var remainingFreeChances = 1
-    @AppStorage("extraChances")         private var extraChances         = 0
-    // 初回のみ、AIへの送信について同意を取る
-    @AppStorage("aiConsentGiven")       private var aiConsentGiven       = false
     @AppStorage("hasCompletedAnalysis") private var hasCompletedAnalysis = false
-
-    @ObservedObject private var adManager = RewardedAdManager.shared
 
     // 文字（對話或輔助說明）
     @State private var conversationText: String
     // 最多可上傳 3 張圖
     @State private var selectedImages: [UIImage]
     @State private var showImagePicker = false
-    @State private var showConsent = false
 
     // 分析結果
     @State private var analysisResult: AnalysisResult?
@@ -41,50 +33,6 @@ struct AnalysisView: View {
         _conversationText = State(initialValue: note)
         _isLoading = State(initialValue: loading)
         _loadingStep = State(initialValue: loading ? 1 : 0)
-    }
-
-    // MARK: - 判定ボタンの状態
-
-    private enum CTAState {
-        case free       // 無料回数あり
-        case extra      // 追加回数あり
-        case watchAd    // 回数なし・広告あり
-        case adLoading  // 回数なし・広告を読み込み中
-        case adFailed   // 回数なし・広告を読み込めなかった（タップで再読み込み）
-        case noAd       // 回数なし・広告の在庫なし
-    }
-
-    private var ctaState: CTAState {
-        if remainingFreeChances > 0 { return .free }
-        if extraChances > 0 { return .extra }
-        switch adManager.status {
-        case .ready:   return .watchAd
-        case .noFill:  return .noAd
-        case .loading: return .adLoading
-        case .failed:  return .adFailed
-        }
-    }
-
-    private var ctaTitle: String {
-        switch ctaState {
-        case .free:      return localized("cta_free")
-        case .extra:     return localized("cta_extra")
-        case .watchAd:   return localized("cta_ad")
-        case .adLoading: return localized("cta_ad_loading")
-        case .adFailed:  return localized("cta_ad_failed")
-        case .noAd:      return localized("cta_no_ad")
-        }
-    }
-
-    private var ctaSubtitle: String? {
-        switch ctaState {
-        case .free:      return localized("cta_free_sub", remainingFreeChances)
-        case .extra:     return localized("cta_extra_sub", extraChances)
-        case .watchAd:   return localized("cta_ad_sub")
-        case .adLoading: return localized("cta_ad_loading_sub")
-        case .adFailed:  return localized("cta_ad_failed_sub")
-        case .noAd:      return nil
-        }
     }
 
     // MARK: - Body
@@ -118,7 +66,7 @@ struct AnalysisView: View {
 
                     Text("disclaimer_text")
                         .font(.footnote)
-                        .foregroundColor(Theme.sub.opacity(0.8))
+                        .foregroundColor(Theme.sub)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 20)
@@ -133,7 +81,9 @@ struct AnalysisView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if !isLoading {
-                bottomBar
+                HearingGate(titleKey: "cta_photo", validate: validate,
+                            run: { runAnalysis(consumesChance: $0) },
+                            onError: { errorMessage = localized($0) })
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -152,33 +102,17 @@ struct AnalysisView: View {
         .sheet(isPresented: $showImagePicker) {
             ImagePicker { uiImage in
                 guard let uiImage, selectedImages.count < maxImages else { return }
-                if let finalImage = UIImage(data: compressImage(uiImage)) {
-                    selectedImages.append(finalImage)
-                    errorMessage = nil
+                Task {
+                    // トークのスクショは画像のまま送らず、端末内で文字にする法廷へ案内する
+                    let chat = await Transcript.read(uiImage)
+                    if chat.count >= 4 {
+                        errorMessage = localized("photo_is_chat")
+                    } else if selectedImages.count < maxImages, let finalImage = UIImage(data: compressImage(uiImage)) {
+                        selectedImages.append(finalImage)
+                        errorMessage = nil
+                    }
                 }
             }
-        }
-        .alert(LocalizedStringKey("consent_title"), isPresented: $showConsent) {
-            Button(LocalizedStringKey("consent_agree")) {
-                aiConsentGiven = true
-                // アラートが閉じてから広告表示・分析に進む
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    startAnalysisFlow()
-                }
-            }
-            Button(LocalizedStringKey("consent_cancel"), role: .cancel) {}
-        } message: {
-            Text("consent_message")
-        }
-        .onChange(of: adManager.status) { _, status in
-            // 広告が用意できたら、広告のエラー表示は消す
-            if status == .ready, errorMessage == localized("error_ad_unavailable") {
-                errorMessage = nil
-            }
-        }
-        .onAppear {
-            Chances.resetDailyIfNeeded()
-            adManager.loadRewardedAd()
         }
     }
 
@@ -285,37 +219,6 @@ struct AnalysisView: View {
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.warnLine, lineWidth: 1))
     }
 
-    // MARK: - 下部バー（回数 → 判定ボタン）
-
-    private var bottomBar: some View {
-        VStack(spacing: 10) {
-            ChipView(text: localized("chip_counts", remainingFreeChances, extraChances))
-
-            Button {
-                ButtonSoundPlayer.playSound()
-                handleAnalysisTap()
-            } label: {
-                PrimaryButtonLabel(title: ctaTitle, subtitle: ctaSubtitle, enabled: ctaState != .adLoading)
-            }
-            .disabled(ctaState == .adLoading)
-
-            // 回数が残っているときだけ、追加で広告を見られる
-            if adManager.status == .ready, ctaState == .free || ctaState == .extra, !AdGate.isScreenshot {
-                Button(LocalizedStringKey("watch_ad_reward_button")) {
-                    watchAdForExtraChance()
-                }
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(Theme.pink)
-            }
-
-            AdBanner()
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .background(Theme.bgBottom.opacity(0.96).ignoresSafeArea(edges: .bottom))
-    }
-
     // MARK: - 判定中
 
     private var loadingOverlay: some View {
@@ -357,81 +260,13 @@ struct AnalysisView: View {
         }
     }
 
-    // MARK: - タップ処理
-
-    private func handleAnalysisTap() {
+    private func validate() -> Bool {
         noteFocused = false
-
-        // ⓪ 入力チェックは回数消費・広告表示より先に行う
-        if conversationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedImages.isEmpty {
-            errorMessage = localized("error_no_input")
-            return
+        guard conversationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && selectedImages.isEmpty else {
+            return true
         }
-
-        // ① 初回は、写真がAIへ送信されることに同意してもらう
-        if !aiConsentGiven {
-            showConsent = true
-            return
-        }
-
-        startAnalysisFlow()
-    }
-
-    private func startAnalysisFlow() {
-        switch ctaState {
-        case .free, .extra:
-            // 回数は分析が成功した時点で消費する（失敗時は減らさない）
-            runAnalysis()
-
-        case .watchAd:
-            guard let rootVC = UIApplication.rootViewController else {
-                errorMessage = localized("error_ad_unavailable")
-                return
-            }
-            adManager.showAd(
-                from: rootVC,
-                onReward: {
-                    // 報酬は必ず回数として付与する。分析が失敗しても回数が残り、広告なしで再試行できる
-                    extraChances += 1
-                },
-                onDismiss: { earned in
-                    // 広告が閉じてから分析を実行
-                    if earned { runAnalysis() }
-                },
-                onFailure: {
-                    errorMessage = localized("error_ad_unavailable")
-                }
-            )
-
-        case .noAd:
-            // 表示できる広告がないときは、広告なしで分析
-            runAnalysis(consumesChance: false)
-
-        case .adFailed:
-            // 広告を読み込めなかったときは、タップで読み込み直す
-            adManager.retryLoad()
-
-        case .adLoading:
-            break
-        }
-    }
-
-    private func watchAdForExtraChance() {
-        guard let rootVC = UIApplication.rootViewController else { return }
-        adManager.showAd(from: rootVC, onReward: {
-            extraChances += 1
-        }, onFailure: {
-            errorMessage = localized("error_ad_unavailable")
-        })
-    }
-
-    // 成功時に回数を1つ消費（無料分 → 追加分の順）
-    private func consumeChance() {
-        if remainingFreeChances > 0 {
-            remainingFreeChances -= 1
-        } else if extraChances > 0 {
-            extraChances -= 1
-        }
+        errorMessage = localized("error_no_input")
+        return false
     }
 
     // MARK: - 圖片壓縮 (直到 < 1MB)
@@ -494,7 +329,8 @@ struct AnalysisView: View {
         ]
 
         // 補充內容：使用 localized 補充前置字串
-        let conversationTextCombined = NSLocalizedString("supplementary_prefix", comment: "") + conversationText
+        let conversationTextCombined = NSLocalizedString("supplementary_prefix", comment: "")
+            + Transcript.masked(conversationText, names: [])
         var contents: [[String: Any]] = [[
             "role": "user",
             "parts": [
@@ -585,7 +421,7 @@ struct AnalysisView: View {
             }
 
             DispatchQueue.main.async {
-                if consumesChance { self.consumeChance() }
+                if consumesChance { Chances.consume() }
                 self.hasCompletedAnalysis = true
                 self.analysisResult = decodedResult
                 self.isLoading = false

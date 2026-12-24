@@ -14,13 +14,13 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1320, 2868
 SMALL = (1206, 2622)
 
-# 掲載順: 結果 → 入力 → 判定中 → ホーム
-SLIDES = ["result", "input", "loading", "home"]
+# 掲載順: 審理 → 判決 → 証拠の提出 → 事件簿 → ホーム
+SLIDES = ["trial", "verdict", "evidence", "cases", "home"]
 HEADLINES = {
-    "ja":      ["AIがふたりの\n「脈あり度」を判定", "写真かトーク画面を\n選ぶだけ", "約10秒で\n結果とアドバイス", "毎日1回、\n無料で判定"],
-    "en":      ["AI reads your\nlove signal", "Just pick a photo\nor a chat screenshot", "Result and advice\nin about 10 seconds", "One free analysis\nevery day"],
-    "zh-Hans": ["AI判定两人的\n恋爱信号", "只需选择合照\n或聊天截图", "约10秒得到\n结果与建议", "每天免费\n判定1次"],
-    "zh-Hant": ["AI判定兩人的\n戀愛訊號", "只要選擇合照\n或聊天截圖", "約10秒得到\n結果與建議", "每天免費\n判定1次"],
+    "ja":      ["弁護側 vs 検察側。\nAIが恋を審理", "根拠つきで\n「脈あり度」を判決", "トークのスクショを\n証拠に出すだけ", "新しいトークで再審。\n脈の変化が見える", "毎日1回、\n無料で開廷"],
+    "en":      ["Two AI lawyers\nargue your crush", "A verdict\nwith real evidence", "Just submit\na chat screenshot", "Reopen the case,\nsee signals change", "One free trial\nevery day"],
+    "zh-Hans": ["辩护方 vs 控方\nAI审理你的恋情", "有理有据\n判决好感度", "提交聊天截图\n作为证据", "加入新聊天重审\n看见变化", "每天免费\n开庭1次"],
+    "zh-Hant": ["辯護方 vs 檢方\nAI審理你的戀情", "有憑有據\n判決好感度", "提交聊天截圖\n作為證據", "加入新聊天重審\n看見變化", "每天免費\n開庭1次"],
 }
 FONTS = {
     "ja": '"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif',
