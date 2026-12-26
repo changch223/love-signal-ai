@@ -104,7 +104,11 @@ struct HearingGate: View {
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .onAppear {
             Chances.resetDailyIfNeeded()
-            if !isPro { ads.loadRewardedAd() }
+            if !isPro || mode == .adLoading { ads.loadRewardedAd() }
+        }
+        .onChange(of: mode) { _, mode in
+            // 専属弁護人が1日の上限に達した、または解約したとき
+            if mode == .adLoading { ads.loadRewardedAd() }
         }
     }
 
@@ -216,6 +220,11 @@ struct ConsentView: View {
 
 enum Links {
     static let store = URL(string: "https://apps.apple.com/app/id6744615409")!
+    static let review = URL(string: "https://apps.apple.com/app/id6744615409?action=write-review")!
+    /// どこから来たかを、App Store Connect で合計だけ見るためのリンク
+    static func campaign(_ name: String) -> URL {
+        URL(string: "https://apps.apple.com/app/apple-store/id6744615409?pt=127727878&ct=\(name)&mt=8")!
+    }
     static let privacy = URL(string: "https://changch223.github.io/love-signal-ai/privacy.html")!
     static let support = URL(string: "https://changch223.github.io/love-signal-ai/support.html")!
     static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!

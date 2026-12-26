@@ -200,6 +200,62 @@ final class CourtTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Hearing>()), 0)
     }
 
+    func testReviewIsAskedOncePerVersionFromSecondTrial() {
+        XCTAssertFalse(ReviewPrompt.isDue(completed: 1, askedVersion: "", version: "3.2"))
+        XCTAssertTrue(ReviewPrompt.isDue(completed: 2, askedVersion: "", version: "3.2"))
+        XCTAssertTrue(ReviewPrompt.isDue(completed: 9, askedVersion: "3.1", version: "3.2"))
+        XCTAssertFalse(ReviewPrompt.isDue(completed: 9, askedVersion: "3.2", version: "3.2"))
+    }
+
+    @MainActor
+    func testVotesAreNewUntilSeenAndForgottenWhenClosed() async {
+        let d = UserDefaults(suiteName: "JuryNewsTests")!
+        d.removePersistentDomain(forName: "JuryNewsTests")
+        func ticket(_ id: String, _ seconds: Double) -> JuryTicket {
+            JuryTicket(id: id, url: Links.store, owner_key: "k", expires_at: Int(Date().timeIntervalSince1970 + seconds))
+        }
+        let a = ticket("a", 999), old = ticket("old", -1)
+        var asked: [String] = []
+        func three(_ t: JuryTicket) async throws -> JuryVotes { asked.append(t.id); return JuryVotes(yes: 2, maybe: 1, no: 0) }
+
+        let news = JuryNews(d)
+        await news.refresh([a, old], fetch: three)
+        XCTAssertEqual(asked, ["a"])
+        XCTAssertEqual(news.unseen("a"), 3)
+        news.markSeen("a", total: 3)
+        XCTAssertEqual(news.unseen("a"), 0)
+
+        // 起動し直しても、見た票は新着にならない。増えた分だけ知らせる
+        let again = JuryNews(d)
+        await again.refresh([a]) { _ in JuryVotes(yes: 3, maybe: 1, no: 1) }
+        XCTAssertEqual(again.unseen("a"), 2)
+        // つながらないときに消えたり増えたりしない
+        await again.refresh([a]) { _ in throw CourtAPI.Failure.network }
+        XCTAssertEqual(again.unseen("a"), 2)
+        await again.refresh([], fetch: three)
+        XCTAssertEqual(d.dictionary(forKey: "jurySeen")?.count, 0)
+    }
+
+    /// 縮小されて届いた画像でも、QRコードからアプリのページに行けること
+    @MainActor
+    func testEveryShareCardHasAReadableQRCode() throws {
+        let v = Sample.verdict
+        let cards: [(String, UIImage?)] = [
+            ("card_short", ShareImage.uiImage(ShortShareCard(title: "t", score: 62))),
+            ("card_full", ShareImage.uiImage(VerdictShareCard(title: "t", score: 62, summary: v.summary!))),
+            ("card_photo", ShareImage.uiImage(ShareCard(score: 82, verdict: "v", reason: String(repeating: "あ", count: 300)))),
+        ]
+        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])!
+        for (name, image) in cards {
+            let full = try XCTUnwrap(image, name)
+            let size = CGSize(width: full.size.width * 2, height: full.size.height * 2)
+            let format = UIGraphicsImageRendererFormat(); format.scale = 1
+            let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in full.draw(in: CGRect(origin: .zero, size: size)) }
+            let found = detector.features(in: CIImage(image: small)!).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+            XCTAssertEqual(found, [Links.campaign(name).absoluteString], name)
+        }
+    }
+
     func testEveryLanguageHasTheSameKeysAndPlaceholders() throws {
         var tables: [String: [String: String]] = [:]
         for l in ["ja", "en", "zh-Hans", "zh-Hant"] {

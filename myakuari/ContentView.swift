@@ -8,6 +8,7 @@ struct ContentView: View {
     @AppStorage(Chances.proKey)    private var isPro = false
     @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \CaseFile.updatedAt, order: .reverse) private var files: [CaseFile]
+    @ObservedObject private var news = JuryNews.shared
 
     // 今できることを最初に伝える（無料か、残り何回か、広告が要るか）
     private var chipText: String {
@@ -22,6 +23,7 @@ struct ContentView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     header
+                    votesNews
                     VStack(spacing: 12) {
                         ChipView(text: chipText)
                         NavigationLink { EvidenceView() } label: {
@@ -63,6 +65,11 @@ struct ContentView: View {
         }
         .tint(Theme.pinkText)
         .onAppear { Chances.resetDailyIfNeeded() }
+        .task { if !isPro { await AdConsent.shared.gather() } }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            await news.refresh(files.flatMap(\.hearings).compactMap(\.jury))
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Chances.resetDailyIfNeeded()
@@ -84,6 +91,32 @@ struct ContentView: View {
             }
         }
         .multilineTextAlignment(.center)
+    }
+
+    /// 新しい票が届いた事件。開くと消える
+    @ViewBuilder
+    private var votesNews: some View {
+        let fresh = files.flatMap(\.hearings).compactMap { h in h.jury.map { (hearing: h, new: news.unseen($0.id)) } }
+            .filter { $0.new > 0 }
+        ForEach(fresh, id: \.hearing.id) { item in
+            NavigationLink { HearingView(hearing: item.hearing, plays: false, showsJury: true) } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "envelope.badge.fill").font(.system(size: 22)).foregroundColor(Theme.pink)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(localized("home_votes", item.new)).font(Theme.rounded(17)).foregroundColor(Theme.ink)
+                        Text(localized("home_votes_sub", item.hearing.caseFile?.name ?? ""))
+                            .font(.system(size: 13)).foregroundColor(Theme.sub).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundColor(Theme.sub)
+                }
+                .card()
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.pink, lineWidth: 1.5))
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            }
+            .accessibilityIdentifier("votes_news")
+        }
     }
 
     private var cases: some View {

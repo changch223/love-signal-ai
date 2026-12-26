@@ -255,3 +255,16 @@
 "widget_name" = "Crush pulse";
 "widget_desc" = "Shows the score of your latest case.";
 "widget_empty" = "No cases yet";
+
+// 3.2: 共有カードの選択、届いた票、レビュー
+"share_style_short" = "Just the score";
+"share_style_full" = "Full verdict";
+"share_note_short" = "Verdict and score only. Nothing about your crush.";
+"share_note_full" = "Includes the AI summary. Please check that nobody can be identified.";
+"share_ask" = "How would you rule?";
+"share_send" = "Share this image";
+"share_close" = "Close";
+"home_votes" = "New jury votes: %d";
+"home_votes_sub" = "See the jury on “%@”";
+"settings_review" = "Write a review";
+"settings_ads" = "Ad privacy choices";

@@ -131,6 +131,7 @@ struct SettingsView: View {
     @Query private var files: [CaseFile]
     @State private var showPaywall = false
     @State private var confirmDelete = false
+    @ObservedObject private var adConsent = AdConsent.shared
 
     var body: some View {
         ScrollView {
@@ -139,8 +140,22 @@ struct SettingsView: View {
                     SecondaryButtonLabel(title: localized("pay_title"), systemImage: "ticket")
                 }
                 SubscriptionLinks().card()
-                Link(destination: Links.support) {
-                    Text("settings_support").frame(maxWidth: .infinity, minHeight: 40)
+                VStack(spacing: 4) {
+                    Link(destination: Links.review) {
+                        Text("settings_review").frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .accessibilityIdentifier("settings_review")
+                    Divider()
+                    Link(destination: Links.support) {
+                        Text("settings_support").frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    if adConsent.needsOptions {
+                        Divider()
+                        Button { Task { await adConsent.showOptions() } } label: {
+                            Text("settings_ads").frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .accessibilityIdentifier("settings_ads")
+                    }
                 }
                 .font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.pinkText).card()
                 VStack(alignment: .leading, spacing: 8) {

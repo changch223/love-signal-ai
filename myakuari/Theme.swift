@@ -198,9 +198,10 @@ struct AdBanner: View {
     // 最初の判定が終わった時点で表示に切り替わるよう、値を監視する
     @AppStorage("hasCompletedAnalysis") private var hasCompletedAnalysis = false
     @AppStorage(Chances.proKey) private var isPro = false
+    @ObservedObject private var consent = AdConsent.shared
 
     var body: some View {
-        if hasCompletedAnalysis && !isPro && !AdGate.isScreenshot {
+        if consent.canRequestAds && hasCompletedAnalysis && !isPro && !AdGate.isScreenshot {
             BannerAdView(adUnitID: "ca-app-pub-9275380963550837/6056788210")
                 .frame(height: 50)
         }

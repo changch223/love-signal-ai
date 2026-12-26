@@ -7,23 +7,9 @@
 
 import SwiftUI
 import SwiftData
-import GoogleMobileAds
-
-class AppDelegate: UIResponder, UIApplicationDelegate {
-
-  func application(_ application: UIApplication,
-      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-
-    MobileAds.shared.start(completionHandler: nil)
-
-    return true
-  }
-}
 
 @main
 struct myakuariApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-
     var body: some Scene {
         WindowGroup {
             rootView
@@ -60,7 +46,7 @@ struct myakuariApp: App {
 // 環境変数 SHOT_PHOTO に画像パスを渡すと、入力画面の1枚目に使う。
 
 enum ScreenshotMode: String {
-    case home, input, loading, result, evidence, trial, verdict, jury, cases, paywall, consent
+    case home, input, loading, result, evidence, trial, verdict, jury, share, photoCard, votes, settings, cases, paywall, consent
 
     static var current: ScreenshotMode? {
         UserDefaults.standard.string(forKey: "shot").flatMap(ScreenshotMode.init)
@@ -141,7 +127,15 @@ struct ScreenshotHost: View {
             NavigationStack { HearingView(hearing: Sample.savedCase.latest!, plays: false) }
         case .jury:
             VerdictShareCard(title: localized(Sample.verdict.titleKey), score: Sample.verdict.score ?? 0,
-                             summary: Sample.verdict.summary!, qr: QRCode.image(for: Links.store))
+                             summary: Sample.verdict.summary!)
+        case .share:
+            VerdictShareSheet(verdict: Sample.verdict)
+        case .photoCard:
+            ShareCard(score: 82, verdict: localized("verdict_high"), reason: sampleResult.judgment_reason)
+        case .votes:
+            ContentView().onAppear { Sample.showVotes() }
+        case .settings:
+            NavigationStack { SettingsView() }
         case .cases:
             NavigationStack { CaseView(file: Sample.savedCase) }
         case .paywall:

@@ -8,6 +8,7 @@
 import GoogleMobileAds
 import SwiftUI
 
+@MainActor
 class RewardedAdManager: NSObject, ObservableObject, FullScreenContentDelegate {
     static let shared = RewardedAdManager()
 
@@ -37,7 +38,6 @@ class RewardedAdManager: NSObject, ObservableObject, FullScreenContentDelegate {
 
     override private init() {
         super.init()
-        loadRewardedAd()
     }
 
     var isAdReady: Bool {
@@ -55,6 +55,12 @@ class RewardedAdManager: NSObject, ObservableObject, FullScreenContentDelegate {
             status = .loading
         }
         guard rewardedAd == nil, !isLoading else { return }
+        // 同意の確認が済むまで広告を取りに行かない。済むと、ここがもう一度呼ばれる
+        guard AdConsent.shared.canRequestAds else {
+            status = .loading
+            Task { await AdConsent.shared.gather() }
+            return
+        }
         isLoading = true
         if status == .failed { status = .loading }
 
@@ -78,6 +84,11 @@ class RewardedAdManager: NSObject, ObservableObject, FullScreenContentDelegate {
                 print("✅ Reward ad loaded")
             }
         }
+    }
+
+    /// 同意を確認できなかった。ボタンから再試行できるようにする
+    func consentUnavailable() {
+        status = .failed
     }
 
     /// ユーザーの操作による再読み込み。自動再試行の回数をリセットする

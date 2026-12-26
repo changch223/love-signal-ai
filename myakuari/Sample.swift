@@ -13,7 +13,9 @@ enum Sample {
         return speakers.enumerated().map { ChatLine(who: $1, text: localized("sample_l\($0 + 1)")) }
     }
 
-    static var verdict: Verdict {
+    static var verdict: Verdict { verdict(token: nil) }
+
+    private static func verdict(token: String?) -> Verdict {
         Verdict(
             outcome: .mixed, score: 62,
             evidence: [
@@ -25,10 +27,12 @@ enum Sample {
             prosecution: [.init(text: localized("sample_p1"), cites: [5]), .init(text: localized("sample_p2"), cites: [5])],
             ruling: localized("sample_ruling"), next_step: localized("sample_next"), reply: localized("sample_reply"),
             summary: .init(case: localized("sample_case"), defense: localized("sample_jd"), prosecution: localized("sample_jp")),
-            jury_token: nil)
+            jury_token: token)
     }
 
     #if DEBUG
+    static var verdictForJury: Verdict { verdict(token: "fixture") }
+
     /// 撮影用。画面を作り直しても同じ事件を使う
     @MainActor static let savedCase: CaseFile = {
         let context = CourtDatabase.container.mainContext
@@ -45,5 +49,13 @@ enum Sample {
         }
         return file
     }()
+
+    /// 票が届いたホーム（COURT_FIXTURE=1 と一緒に使う）
+    @MainActor static func showVotes() {
+        savedCase.latest?.jury = JuryTicket(id: "fixture", url: Links.store, owner_key: "k",
+                                            expires_at: Int(Date().timeIntervalSince1970) + 86400)
+        let tickets = savedCase.hearings.compactMap(\.jury)
+        Task { await JuryNews.shared.refresh(tickets) }
+    }
     #endif
 }

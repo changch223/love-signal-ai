@@ -23,6 +23,11 @@ enum CourtAPI {
 
     private static let base = URL(string: "https://gemini-api-key-proxy-731897587704.us-central1.run.app")!
 
+    #if DEBUG
+    /// 画面の自動テスト用。通信せず、決まった答えを返す
+    private static let isFixture = ProcessInfo.processInfo.environment["COURT_FIXTURE"] == "1"
+    #endif
+
     static var language: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
     static func trialBody(lines: [ChatLine], names: [String], note: String, previousScore: Int?) -> [String: Any] {
@@ -37,9 +42,9 @@ enum CourtAPI {
 
     static func hold(lines: [ChatLine], names: [String], note: String, previousScore: Int?) async throws -> Verdict {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["COURT_FIXTURE"] == "1" {
+        if isFixture {
             try await Task.sleep(for: .seconds(1))
-            return Sample.verdict
+            return Sample.verdictForJury
         }
         #endif
         let data = try await send("POST", "v1/trial",
@@ -48,6 +53,9 @@ enum CourtAPI {
     }
 
     static func juryIsAvailable() async -> Bool {
+        #if DEBUG
+        if isFixture { return true }
+        #endif
         struct Config: Decodable { let jury: Bool }
         guard let data = try? await send("GET", "v1/config"),
               let config = try? JSONDecoder().decode(Config.self, from: data) else { return false }
@@ -55,11 +63,20 @@ enum CourtAPI {
     }
 
     static func openJury(token: String) async throws -> JuryTicket {
-        try decode(try await send("POST", "v1/jury", body: ["jury_token": token]))
+        #if DEBUG
+        if isFixture {
+            return JuryTicket(id: "fixture", url: Links.store, owner_key: "k",
+                              expires_at: Int(Date().timeIntervalSince1970) + 7 * 86400)
+        }
+        #endif
+        return try decode(try await send("POST", "v1/jury", body: ["jury_token": token]))
     }
 
     static func votes(_ ticket: JuryTicket) async throws -> JuryVotes {
-        try decode(try await send("GET", "v1/jury/\(ticket.id)"))
+        #if DEBUG
+        if isFixture { return JuryVotes(yes: 2, maybe: 1, no: 0) }
+        #endif
+        return try decode(try await send("GET", "v1/jury/\(ticket.id)"))
     }
 
     static func closeJury(_ ticket: JuryTicket) async throws {

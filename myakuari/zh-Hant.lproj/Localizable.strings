@@ -261,3 +261,16 @@
 "widget_name" = "戀愛脈搏";
 "widget_desc" = "顯示最新案件的好感度。";
 "widget_empty" = "還沒有案件";
+
+// 3.2: 共有カードの選択、届いた票、レビュー
+"share_style_short" = "只看結果";
+"share_style_full" = "詳細判決";
+"share_note_short" = "只有判決和分數，不含對方的任何資訊。";
+"share_note_full" = "包含AI摘要。請確認不會讓人認出對方。";
+"share_ask" = "換作是你，會怎麼判？";
+"share_send" = "分享這張圖片";
+"share_close" = "關閉";
+"home_votes" = "收到%d張新的陪審票";
+"home_votes_sub" = "查看「%@」的評議";
+"settings_review" = "撰寫評論";
+"settings_ads" = "廣告隱私權設定";

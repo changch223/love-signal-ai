@@ -141,16 +141,13 @@ struct ResultView: View {
     // 共有用の画像（写真は含めず、判定結果だけ）
     @MainActor
     private func renderShareImage() -> Image? {
-        let renderer = ImageRenderer(content: ShareCard(score: score, verdict: verdict, reason: result.judgment_reason))
-        renderer.scale = 3
-        guard let uiImage = renderer.uiImage else { return nil }
-        return Image(uiImage: uiImage)
+        ShareImage.render(ShareCard(score: score, verdict: verdict, reason: result.judgment_reason))
     }
 }
 
 // MARK: - 共有カード
 
-private struct ShareCard: View {
+struct ShareCard: View {
     let score: Int
     let verdict: String
     let reason: String
@@ -188,9 +185,10 @@ private struct ShareCard: View {
                 .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
 
             Spacer(minLength: 0)
+            ShareCardFooter(url: Links.campaign("card_photo"))
         }
-        .padding(28)
-        .frame(width: 360, height: 480)
+        .padding(24)
+        .frame(width: 360, height: 600)
         .background(LinearGradient(colors: [Theme.bgTop, Theme.bgBottom], startPoint: .top, endPoint: .bottom))
     }
 }

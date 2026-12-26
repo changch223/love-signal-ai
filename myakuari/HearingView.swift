@@ -7,6 +7,7 @@
 
 import StoreKit
 import SwiftUI
+import UIKit
 
 struct HearingView: View {
     let lines: [ChatLine]
@@ -16,7 +17,8 @@ struct HearingView: View {
     @State private var shown: Int
     @State private var showsVerdict: Bool
     @State private var score = 0
-    @State private var shareImage: Image?
+    @State private var showShare = false
+    @State private var reviewDue = false
     @State private var copied = false
     @AppStorage("completedHearings") private var completedHearings = 0
     @AppStorage("reviewAskedVersion") private var reviewAskedVersion = ""
@@ -24,12 +26,16 @@ struct HearingView: View {
     @Environment(\.requestReview) private var requestReview
 
     private let plays: Bool
+    private let showsJury: Bool
 
-    init(hearing: Hearing, plays: Bool) {
-        self.init(lines: hearing.lines, verdict: hearing.verdict ?? .unreadable, hearing: hearing, plays: plays)
+    /// showsJury: 届いた票を見に来たとき。陪審の欄まで送る
+    init(hearing: Hearing, plays: Bool, showsJury: Bool = false) {
+        self.init(lines: hearing.lines, verdict: hearing.verdict ?? .unreadable, hearing: hearing, plays: plays,
+                  showsJury: showsJury)
     }
 
-    init(lines: [ChatLine], verdict: Verdict, hearing: Hearing? = nil, plays: Bool) {
+    init(lines: [ChatLine], verdict: Verdict, hearing: Hearing? = nil, plays: Bool, showsJury: Bool = false) {
+        self.showsJury = showsJury
         self.lines = lines
         self.verdict = verdict
         self.hearing = hearing
@@ -61,18 +67,24 @@ struct HearingView: View {
             .onChange(of: showsVerdict) { _, on in
                 if on { proxy.scrollTo("verdict", anchor: .top) }
             }
+            .task {
+                guard showsJury else { return }
+                try? await Task.sleep(for: .seconds(0.4))
+                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("jury", anchor: .center) }
+            }
         }
         .background(AppBackground())
         .safeAreaInset(edge: .bottom) { if showsVerdict { AdBanner() } else { playBar } }
         .navigationTitle(hearing?.caseFile?.name ?? localized("sample_title"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await play() }
+        .task(id: reviewDue) { await askForReview() }
+        .sheet(isPresented: $showShare) { VerdictShareSheet(verdict: verdict) }
     }
 
     // MARK: 進行
 
     private func play() async {
-        renderShareImage()
         guard !showsVerdict, shown == 0 else { return }
         while shown < verdict.debate.count {
             try? await Task.sleep(for: .seconds(shown == 0 ? 0.6 : 2.6))
@@ -88,21 +100,26 @@ struct HearingView: View {
         if reduceMotion { score = verdict.score ?? 0 } else {
             withAnimation(.easeOut(duration: 1.0)) { score = verdict.score ?? 0 }
         }
-        askForReviewIfNeeded()
+        if hearing != nil {
+            completedHearings += 1
+            reviewDue = true
+        }
     }
 
-    /// 2回目以降の判決を読み終えたころに、バージョンごとに1回だけ。点数では出し分けない
-    private func askForReviewIfNeeded() {
-        guard hearing != nil else { return }
-        completedHearings += 1
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        guard completedHearings >= 2, reviewAskedVersion != version, !AdGate.isScreenshot,
-              verdict.score != nil else { return }
-        Task {
-            try? await Task.sleep(for: .seconds(12))
-            reviewAskedVersion = version
-            requestReview()
+    /// 判決を読み終えたころか、友だちの票を見たころに頼む。バージョンごとに1回だけで、点数や票の中身では出し分けない。
+    /// 画面を離れると .task ごと取り消される。共有や確認の画面が出ている間は、閉じてから数え直す
+    private func askForReview() async {
+        guard reviewDue, verdict.score != nil, !AdGate.isScreenshot,
+              ReviewPrompt.isDue(completed: completedHearings, askedVersion: reviewAskedVersion) else { return }
+        var calm = 0
+        while calm < ReviewPrompt.calmSeconds {
+            try? await Task.sleep(for: .seconds(1))
+            if Task.isCancelled { return }
+            calm = ReviewPrompt.isScreenClear ? calm + 1 : 0
         }
+        guard ReviewPrompt.isDue(completed: completedHearings, askedVersion: reviewAskedVersion) else { return }
+        reviewAskedVersion = ReviewPrompt.version
+        requestReview()
     }
 
     private var playBar: some View {
@@ -198,12 +215,14 @@ struct HearingView: View {
 
         if let hearing {
             // 公開用の要約の署名は7日で切れる
-            if hearing.jury != nil || (verdict.jury_token != nil && hearing.date > Date().addingTimeInterval(-7 * 86400)) { JurySection(hearing: hearing, verdict: verdict) }
-            if let shareImage, let final = verdict.score {
-                ShareLink(item: shareImage,
-                          preview: SharePreview(localized("share_title", final), image: shareImage)) {
+            if hearing.jury != nil || (verdict.jury_token != nil && hearing.date > Date().addingTimeInterval(-7 * 86400)) {
+                JurySection(hearing: hearing, verdict: verdict) { reviewDue = true }.id("jury")
+            }
+            if verdict.score != nil {
+                Button { showShare = true } label: {
                     SecondaryButtonLabel(title: localized("verdict_share"), systemImage: "square.and.arrow.up")
                 }
+                .accessibilityIdentifier("share_verdict")
             }
             // 引くべきときに、すぐ次の審理をすすめない（新しい連絡が来たら事件簿から再審できる）
             if verdict.outcome.allowsRetrial, verdict.outcome != .stepBack, let file = hearing.caseFile {
@@ -240,14 +259,26 @@ struct HearingView: View {
         }
         .card()
     }
+}
 
-    @MainActor
-    private func renderShareImage() {
-        guard shareImage == nil, hearing != nil, let final = verdict.score, let summary = verdict.summary else { return }
-        let renderer = ImageRenderer(content: VerdictShareCard(title: localized(verdict.titleKey), score: final,
-                                                               summary: summary, qr: QRCode.image(for: Links.store)))
-        renderer.scale = 3
-        shareImage = renderer.uiImage.map(Image.init(uiImage:))
+enum ReviewPrompt {
+    static let calmSeconds = 12
+
+    static var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
+    /// はじめての審理では頼まない
+    static func isDue(completed: Int, askedVersion: String, version: String = version) -> Bool {
+        completed >= 2 && askedVersion != version
+    }
+
+    /// 共有シート、確認画面、広告などが重なっていない
+    @MainActor static var isScreenClear: Bool {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        guard let window = scene?.keyWindow, let root = window.rootViewController else { return false }
+        return root.presentedViewController == nil
     }
 }
 
@@ -321,6 +352,7 @@ struct StatementCard: View {
 struct JurySection: View {
     let hearing: Hearing
     let verdict: Verdict
+    var onVotesSeen: () -> Void = {}
 
     @State private var ticket: JuryTicket?
     @State private var votes: JuryVotes?
@@ -331,7 +363,8 @@ struct JurySection: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        Group {
+        // 中身が空の Group には .task が付かず、欄がずっと出ない。空でも残る VStack に付ける
+        VStack(spacing: 0) {
             if available || ticket != nil {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("jury_title").font(Theme.rounded(18)).foregroundColor(Theme.ink)
@@ -360,6 +393,7 @@ struct JurySection: View {
             Button { showConfirm = true } label: {
                 SecondaryButtonLabel(title: localized("jury_open"), systemImage: "person.3.fill")
             }
+            .accessibilityIdentifier("jury_open")
             .disabled(working)
         }
     }
@@ -422,6 +456,7 @@ struct JurySection: View {
                     showConfirm = false
                     start()
                 } label: { PrimaryButtonLabel(title: localized("jury_publish")) }
+                    .accessibilityIdentifier("jury_publish")
                 Button("consent_cancel") { showConfirm = false }
                     .foregroundColor(Theme.sub).frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -457,8 +492,11 @@ struct JurySection: View {
     private func refresh(_ ticket: JuryTicket) async {
         guard ticket.isOpen else { return }
         do {
-            votes = try await CourtAPI.votes(ticket)
+            let new = try await CourtAPI.votes(ticket)
+            votes = new
             errorKey = nil
+            JuryNews.shared.markSeen(ticket.id, total: new.total)
+            if new.total > 0 { onVotesSeen() }
         } catch {
             errorKey = "jury_error"
         }
@@ -480,65 +518,5 @@ struct JurySection: View {
             }
             working = false
         }
-    }
-}
-
-// MARK: - 共有カード（AIの要約だけ。原文、名前、写真は載せない）
-
-struct VerdictShareCard: View {
-    let title: String
-    let score: Int
-    let summary: Verdict.Summary
-    let qr: UIImage?
-
-    var body: some View {
-        VStack(spacing: 12) {
-            Text("share_heading").font(Theme.rounded(15)).foregroundColor(Theme.sub)
-            Text(title).font(Theme.rounded(20, .heavy)).foregroundColor(Theme.ink).multilineTextAlignment(.center)
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text("\(score)").font(Theme.rounded(80, .heavy))
-                Text("%").font(Theme.rounded(30, .heavy))
-            }
-            .foregroundColor(Theme.pink)
-            side("side_defense", summary.defense, Theme.pinkText)
-            side("side_prosecution", summary.prosecution, Theme.navy)
-            Spacer(minLength: 0)
-            HStack(spacing: 12) {
-                if let qr {
-                    Image(uiImage: qr).interpolation(.none).resizable().frame(width: 64, height: 64)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("title_text").font(Theme.rounded(16)).foregroundColor(Theme.ink)
-                    Text("share_qr").font(.system(size: 12)).foregroundColor(Theme.sub)
-                }
-                Spacer()
-            }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 14).fill(.white))
-        }
-        .padding(24)
-        .frame(width: 360, height: 560)
-        .background(LinearGradient(colors: [Theme.bgTop, Theme.bgBottom], startPoint: .top, endPoint: .bottom))
-    }
-
-    private func side(_ label: LocalizedStringKey, _ text: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.system(size: 12, weight: .bold)).foregroundColor(color)
-            Text(text).font(.system(size: 14)).foregroundColor(Theme.ink).lineLimit(4)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(.white))
-    }
-}
-
-enum QRCode {
-    static func image(for url: URL) -> UIImage? {
-        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
-        filter.setValue(Data(url.absoluteString.utf8), forKey: "inputMessage")
-        filter.setValue("M", forKey: "inputCorrectionLevel")
-        guard let out = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
-              let cg = CIContext().createCGImage(out, from: out.extent) else { return nil }
-        return UIImage(cgImage: cg)
     }
 }

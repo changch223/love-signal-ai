@@ -259,3 +259,16 @@
 "widget_name" = "恋の脈";
 "widget_desc" = "いちばん新しい事件の脈あり度を表示します。";
 "widget_empty" = "まだ事件がありません";
+
+// 3.2: 共有カードの選択、届いた票、レビュー
+"share_style_short" = "ひとこと";
+"share_style_full" = "くわしい判決";
+"share_note_short" = "判決と点数だけ。相手のことは載りません。";
+"share_note_full" = "AIの要約が載ります。相手が特定されないか確かめてください。";
+"share_ask" = "あなたなら、どう裁く？";
+"share_send" = "この画像をシェア";
+"share_close" = "閉じる";
+"home_votes" = "新しい票が%d票届きました";
+"home_votes_sub" = "「%@」の評決を見る";
+"settings_review" = "レビューを書く";
+"settings_ads" = "広告のプライバシー設定";

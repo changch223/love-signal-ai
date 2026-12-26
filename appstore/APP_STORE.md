@@ -1,21 +1,19 @@
-# App Store 提出資料（バージョン 3.1）
+# App Store 提出資料（バージョン 3.2）
 
-App Store Connect に入力する文面です。`▼` の下がそのまま貼り付ける文面です。2.0 の文面は Git の履歴にあります。
+App Store Connect に入力する文面です。`▼` の下がそのまま貼り付ける文面です。3.1 以前の文面は Git の履歴にあります。
 
 - バンドルID: `CHIA.myakuari`（ウィジェットは `CHIA.myakuari.widget`、App Group は `group.CHIA.myakuari`）
 - 対象: iPhone、18歳以上
 
 ## 1. 提出の順番
 
-順番を守らないと、審査中に動かない機能が出ます。
+1. プロキシ（投票ページ）を本番に反映し、投票と画像の表示を確認する
+2. `docs/` を公開し、プライバシーポリシーが新しくなったことを確認する
+3. App Store Connect で 3.1 を審査から取り下げ、版番号を 3.2 に変える（3.1 は公開しない）
+4. 「このバージョンの最新情報」（4言語）と審査メモを差し替える。最新情報は、2.0 から更新する人に向けて書く
+5. ビルド 3.2 (2) を選び、課金2件と評価のリセットの設定が残っていることを確かめて、審査に提出する
 
-1. プロキシを本番に反映し、Firestore を作る（`PROXY_V3.md`）
-2. 本番で審理と投票ページが動くことを確認する
-3. `docs/` を公開し、プライバシーポリシーが新しくなったことを確認する
-4. 課金アイテム2つを作る（3章）
-5. ビルドをアップロードし、3.1 に課金アイテム2つを紐づける
-6. 年齢制限を18+に、「App のプライバシー」を4章の内容にする
-7. 審査に提出する
+課金、年齢制限、「App のプライバシー」は 3.1 の提出時から変わりません。
 
 スクリーンショットは `screenshots/<言語>/`（6.9インチ）と `screenshots-6.3/<言語>/`。番号順に登録します。
 撮り直すときは `-shot trial|verdict|evidence|cases|home` で各画面を出し、`screenshots-raw/` に置いてから `tools/make_screenshots.py` を実行します。
@@ -95,6 +93,8 @@ AIの弁護側と検察側が、あなたと気になる人のトークをめぐ
 ・恋の法廷では、スクショを端末の中で読み取り、画像は送りません
 ・相手ごとの事件簿と再審で、脈の変化が見えます
 ・友だちを陪審員に呼んで、投票してもらえます
+・票が届くと、ホームでお知らせします
+・判決と点数だけの「ひとことカード」で、相手のことを載せずにシェアできます
 ・ホーム画面のウィジェットを追加しました
 ・起動時の全画面広告をなくしました
 ・対象を18歳以上に変更しました
@@ -173,6 +173,8 @@ Love Court is now in session.
 • In Love Court, screenshots are read on your device, and the images are not sent
 • Case files and retrials show how the signals change
 • Invite friends to the jury and let them vote
+• The home screen tells you when new jury votes arrive
+• Share a "Just the score" card without revealing anything about your crush
 • New Home Screen widget
 • No more full-screen ad at launch
 • The app is now for ages 18 and up
@@ -251,6 +253,8 @@ AI辩护方与控方围绕你和TA的聊天当庭对决，以真实发言为依�
 ・恋爱法庭中，截图在设备上识别，不会发送图片
 ・通过案件簿和重审，看见好感度的变化
 ・邀请朋友当陪审员投票
+・收到新的陪审票时，首页会提醒你
+・用“只看结果”卡片分享，不会透露对方的任何信息
 ・新增主屏幕小组件
 ・取消启动时的全屏广告
 ・适用对象调整为18岁及以上
@@ -329,6 +333,8 @@ AI辯護方與檢方圍繞你和對方的聊天當庭對決，以真實發言為
 ・戀愛法庭中，截圖在裝置上辨識，不會傳送圖片
 ・透過案件簿和重審，看見好感度的變化
 ・邀請朋友當陪審員投票
+・收到新的陪審票時，首頁會提醒你
+・用「只看結果」卡片分享，不會透露對方的任何資訊
 ・新增主畫面小工具
 ・取消啟動時的全螢幕廣告
 ・適用對象調整為18歲以上
@@ -386,6 +392,10 @@ THIRD-PARTY AI: the text the user confirmed, the optional note and the previous 
 VOTING PAGES: contain only an AI-written summary, created by our server with instructions to leave out names and quotes. There is no free-text input, no comments and no user profiles. Pages are not indexed, stop being visible after 7 days, and can be removed by the creator. Our support page explains how anyone can ask for removal.
 
 SAFETY: if a chat shows violence, coercion, self-harm or a minor, the app gives no score or reply. If the other person has clearly said no, it advises stepping back.
+
+NEW IN 3.2: after friends vote, the home screen shows a banner with the number of new votes the next time the app is opened (no push notifications). "Share the verdict" lets the user pick between a card with only the score and a card with the AI summary. Settings has a link to write a review; there is no reward for reviews.
+
+ADS: in the EEA, the UK and Switzerland, Google's consent form (User Messaging Platform) appears at launch before any ad is requested, and "Ad privacy choices" appears in Settings. The app does not use the App Tracking Transparency prompt or the IDFA.
 
 IN-APP PURCHASES: "Get more trials" on the evidence screen, or Settings (gear icon). 5 Trial Tickets is a consumable. Personal Attorney is a monthly auto-renewable subscription (no ads, up to 20 trials a day). One free trial a day needs no purchase. A rewarded ad gives one extra trial.
 ```
