@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Señal de Amor";
+
+NSPhotoLibraryAddUsageDescription = "Se usa para guardar la imagen del resultado en Fotos.";

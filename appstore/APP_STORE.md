@@ -1,40 +1,47 @@
-# App Store 提出資料（バージョン 3.2）
+# App Store 提出資料（バージョン 3.3）
 
-App Store Connect に入力する文面です。`▼` の下がそのまま貼り付ける文面です。3.1 以前の文面は Git の履歴にあります。
+App Store Connect に入力する文面です。`▼` の下がそのまま貼り付ける文面です。3.2 以前の文面は Git の履歴にあります。
 
 - バンドルID: `CHIA.myakuari`（ウィジェットは `CHIA.myakuari.widget`、App Group は `group.CHIA.myakuari`）
 - 対象: iPhone、18歳以上
+- アプリの言語: 日本語、英語、簡体字、繁体字、韓国語、スペイン語、ポルトガル語（ブラジル）。ストアのスペイン語は、メキシコとスペインの2つに登録する
 
 ## 1. 提出の順番
 
-1. プロキシ（投票ページ）を本番に反映し、投票と画像の表示を確認する
-2. `docs/` を公開し、プライバシーポリシーが新しくなったことを確認する
-3. App Store Connect で 3.1 を審査から取り下げ、版番号を 3.2 に変える（3.1 は公開しない）
-4. 「このバージョンの最新情報」（4言語）と審査メモを差し替える。最新情報は、2.0 から更新する人に向けて書く
-5. ビルド 3.2 (2) を選び、課金2件と評価のリセットの設定が残っていることを確かめて、審査に提出する
+1. 3.2 がまだ審査待ちなら取り下げ、版番号を 3.3 に変える（3.2 の内容はすべて 3.3 に入っている）
+2. 名前、文面、スクリーンショット、課金の表示名を、増えた言語の分も登録する
+3. ビルド 3.3 (3) を選び、課金と評価のリセットの設定が残っていることを確かめて、審査に提出する
+4. プロキシを本番に反映する（反映するまで、増えた3言語の判決文と投票ページは英語になる）
 
-課金、年齢制限、「App のプライバシー」は 3.1 の提出時から変わりません。
+年齢制限と「App のプライバシー」は 3.1 の提出時から変わりません。
 
 スクリーンショットは `screenshots/<言語>/`（6.9インチ）と `screenshots-6.3/<言語>/`。番号順に登録します。
-撮り直すときは `-shot trial|verdict|evidence|cases|home` で各画面を出し、`screenshots-raw/` に置いてから `tools/make_screenshots.py` を実行します。
+撮り直すときは `-shot trial|verdict|evidence|cases|home` で各画面を出し（`jury` は `tools/make_jury_shot.py` で投票ページを見本の内容で描画）、`screenshots-raw/` に置いてから `tools/make_screenshots.py` を実行します。
 
 ## 2. 文面
+
+検索対策（ASO）の考え方:
+
+- 検索に使われるのは名前、サブタイトル、キーワード欄。同じ言葉を重ねて入れない（説明文は使われない）
+- 名前の「恋愛診断」「戀愛測驗」は外さない。2026-12-26 の時点で、台湾の「戀愛測驗」は3位、日本の「脈あり」は6位
+- 同じ日の順位: 日本「脈なし」12位、「片思い 診断」62位、「トーク分析」71位、「トーク 診断」78位。「恋愛診断」「恋愛相談」「片思い」「既読無視」は200位以内になし。米国は調べた語すべてで圏外
+- 他社の商標（LINE など）と、アプリにない機能（占いなど）は入れない
 
 ### 日本語
 
 ▼ 名前
 ```
-脈ありAIジャッジ - トーク分析
+脈ありAIジャッジ - 恋愛診断・トーク分析
 ```
 
 ▼ サブタイトル
 ```
-トークを証拠に、AIが恋を審理
+好きな人は脈なし？片思いの恋愛相談・返信サポート
 ```
 
 ▼ プロモーション用テキスト
 ```
-AIの弁護側と検察側が、あなたと気になる人のトークをめぐって対決。実際の発言を根拠に、裁判長が脈あり度を言い渡します。毎日1回は無料。友だちを陪審員に呼べます。
+その返信、脈あり？脈なし？ 気になる人とのトークをAIの弁護側と検察側が分析し、裁判長が脈あり度を言い渡します。毎日1回無料。友だちにも投票してもらえます。
 ```
 
 ▼ 説明
@@ -42,6 +49,11 @@ AIの弁護側と検察側が、あなたと気になる人のトークをめぐ
 「了解！」のひとことは、脈ありか、脈なしか。
 
 脈ありAIジャッジは、気になる人とのトークを証拠に、AIが恋を審理するアプリです。都合のいい解釈と厳しい解釈の両方を、実際の発言を引用して見せます。
+
+【こんなときに】
+・返信はくれるけれど、脈ありなのか社交辞令なのか分からない
+・既読無視が続いて、次に何を送ればいいか迷っている
+・片思いの相談をしたいけれど、友だちには話しにくい
 
 【恋の法廷】
 ・トークのスクショを選ぶか、文章を貼り付けるだけ
@@ -81,7 +93,7 @@ AIの弁護側と検察側が、あなたと気になる人のトークをめぐ
 
 ▼ キーワード
 ```
-恋愛,診断,脈あり,脈なし,AI,片思い,相性,トーク,スクショ,好きな人,恋,告白,返信,既読,心理,恋愛相談,気持ち
+相性,心理,テスト,告白,既読,未読,無視,スクショ,気持ち,本音,好意,両思い,片想い,恋人,彼氏,彼女,デート,メッセージ,チャット,会話,曖昧,好き避け,マッチング,婚活,判定,相手,男心,女心
 ```
 
 ▼ このバージョンの最新情報
@@ -97,6 +109,7 @@ AIの弁護側と検察側が、あなたと気になる人のトークをめぐ
 ・判決と点数だけの「ひとことカード」で、相手のことを載せずにシェアできます
 ・ホーム画面のウィジェットを追加しました
 ・起動時の全画面広告をなくしました
+・韓国語、スペイン語、ポルトガル語に対応しました
 ・対象を18歳以上に変更しました
 ```
 
@@ -109,12 +122,12 @@ Love Signal AI - Crush Check
 
 ▼ サブタイトル
 ```
-AI lawyers debate your chats
+Mixed signals? Chat analyzer
 ```
 
 ▼ プロモーション用テキスト
 ```
-Two AI lawyers argue over your chat, quoting what was actually said. Then the judge rules on those mixed signals. One free trial a day, and friends can join the jury.
+Into you, or just being nice? Two AI lawyers argue over your chat, quoting what was actually said, and the judge scores the interest. One free trial a day.
 ```
 
 ▼ 説明
@@ -122,6 +135,11 @@ Two AI lawyers argue over your chat, quoting what was actually said. Then the ju
 Is "haha sure!" a yes or a no?
 
 Love Signal AI puts your crush on trial. Submit a chat as evidence, and see both the hopeful reading and the tough one, each backed by what was actually said.
+
+WHEN TO USE IT
+• They reply, but you can't tell interest from politeness
+• You've been left on read and don't know what to send next
+• You want a second opinion on those mixed signals
 
 LOVE COURT
 • Pick chat screenshots or paste the text
@@ -161,7 +179,7 @@ Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ▼ キーワード
 ```
-love,test,mixed signals,relationship,dating,text,message,analyzer,flirt,romance,reply,situationship
+test,text,message,does,he,she,like,me,guy,relationship,dating,flirt,reply,situationship,advice,rizz
 ```
 
 ▼ このバージョンの最新情報
@@ -177,6 +195,7 @@ Love Court is now in session.
 • Share a "Just the score" card without revealing anything about your crush
 • New Home Screen widget
 • No more full-screen ad at launch
+• Now also in Korean, Spanish and Portuguese
 • The app is now for ages 18 and up
 ```
 
@@ -184,17 +203,17 @@ Love Court is now in session.
 
 ▼ 名前
 ```
-恋爱信号AI判定 - 聊天分析
+恋爱信号AI判定 - 恋爱测试·聊天分析
 ```
 
 ▼ サブタイトル
 ```
-以聊天为证，AI审理你的恋情
+暧昧对象喜欢我吗？截图判断好感度
 ```
 
 ▼ プロモーション用テキスト
 ```
-AI辩护方与控方围绕你和TA的聊天当庭对决，以真实发言为依据，由审判长宣布好感度。每天免费1次，还能邀请朋友当陪审员。
+TA的回复，是有戏还是没戏？AI辩护方与控方分析你们的聊天，由审判长判断好感度。每天免费1次，还能邀请朋友投票。
 ```
 
 ▼ 説明
@@ -202,6 +221,11 @@ AI辩护方与控方围绕你和TA的聊天当庭对决，以真实发言为依�
 一句“好的！”，到底是有戏还是没戏？
 
 提交你和TA的聊天作为证据，让AI审理这段暧昧。乐观的解读和严格的解读，都会引用真实发言给你看。
+
+【适合这些时候】
+・对方会回复，却分不清是喜欢还是客气
+・被已读不回，不知道接下来该发什么
+・想聊聊这段暗恋，又不好意思跟朋友说
 
 【恋爱法庭】
 ・选择聊天截图，或直接粘贴文字
@@ -241,7 +265,7 @@ AI辩护方与控方围绕你和TA的聊天当庭对决，以真实发言为依�
 
 ▼ キーワード
 ```
-恋爱,测试,暧昧,暗恋,喜欢,聊天,截图,分析,好感度,情感,告白,回复,约会,情侣,心理,AI,恋爱咨询
+暗恋,单恋,心动,表白,告白,回复,消息,对话,情感,感情,咨询,心理,约会,情侣,男友,女友,交友,关系,爱情,已读不回,冷淡,追求,脱单,法庭,朋友,投票
 ```
 
 ▼ このバージョンの最新情報
@@ -257,6 +281,7 @@ AI辩护方与控方围绕你和TA的聊天当庭对决，以真实发言为依�
 ・用“只看结果”卡片分享，不会透露对方的任何信息
 ・新增主屏幕小组件
 ・取消启动时的全屏广告
+・新增韩语、西班牙语和葡萄牙语
 ・适用对象调整为18岁及以上
 ```
 
@@ -264,17 +289,17 @@ AI辩护方与控方围绕你和TA的聊天当庭对决，以真实发言为依�
 
 ▼ 名前
 ```
-戀愛訊號AI判定 - 聊天分析
+戀愛訊號AI判定 - 戀愛測驗・聊天分析
 ```
 
 ▼ サブタイトル
 ```
-以聊天為證，AI審理你的戀情
+曖昧對象喜歡我嗎？截圖判斷好感度
 ```
 
 ▼ プロモーション用テキスト
 ```
-AI辯護方與檢方圍繞你和對方的聊天當庭對決，以真實發言為依據，由審判長宣布好感度。每天免費1次，還能邀請朋友當陪審員。
+對方的回覆，是有戲還是沒戲？AI辯護方與檢方分析你們的聊天，由審判長判斷好感度。每天免費1次，還能邀請朋友投票。
 ```
 
 ▼ 説明
@@ -282,6 +307,11 @@ AI辯護方與檢方圍繞你和對方的聊天當庭對決，以真實發言為
 一句「好喔！」，到底是有戲還是沒戲？
 
 提交你和對方的聊天作為證據，讓AI審理這段曖昧。樂觀的解讀和嚴格的解讀，都會引用真實發言給你看。
+
+【適合這些時候】
+・對方會回覆，卻分不清是喜歡還是客氣
+・被已讀不回，不知道接下來該傳什麼
+・想聊聊這段暗戀，又不好意思跟朋友說
 
 【戀愛法庭】
 ・選擇聊天截圖，或直接貼上文字
@@ -321,7 +351,7 @@ AI辯護方與檢方圍繞你和對方的聊天當庭對決，以真實發言為
 
 ▼ キーワード
 ```
-戀愛,測試,曖昧,暗戀,喜歡,聊天,截圖,分析,好感度,感情,告白,回覆,約會,情侶,心理,AI,戀愛諮詢
+暗戀,單戀,心動,告白,回覆,訊息,對話,感情,諮詢,心理,約會,情侶,男友,女友,交友,關係,愛情,已讀不回,冷淡,追求,脫單,法庭,朋友,投票
 ```
 
 ▼ このバージョンの最新情報
@@ -337,7 +367,336 @@ AI辯護方與檢方圍繞你和對方的聊天當庭對決，以真實發言為
 ・用「只看結果」卡片分享，不會透露對方的任何資訊
 ・新增主畫面小工具
 ・取消啟動時的全螢幕廣告
+・新增韓文、西班牙文和葡萄牙文
 ・適用對象調整為18歲以上
+```
+
+### 한국어
+
+▼ 名前
+```
+썸 판결 AI - 연애 대화 분석·호감도 테스트
+```
+
+▼ サブタイトル
+```
+짝사랑 상대의 속마음은? 답장 추천·연애 상담
+```
+
+▼ プロモーション用テキスト
+```
+그 답장, 썸일까 예의일까? AI 변호인과 검사가 대화를 분석하고 판사가 호감도를 선고해요. 매일 1회 무료. 친구에게 투표도 받을 수 있어요.
+```
+
+▼ 説明
+```
+“ㅋㅋ 그래!”는 호감일까요, 예의일까요?
+
+썸 판결 AI는 마음에 둔 사람과의 대화를 증거로 AI가 썸을 재판하는 앱이에요. 희망적인 해석과 냉정한 해석을 모두 실제 메시지를 인용해 보여 드려요.
+
+【이럴 때 써 보세요】
+・답장은 오는데 호감인지 예의인지 모르겠을 때
+・읽씹이 이어져서 다음에 뭘 보내야 할지 고민될 때
+・짝사랑 상담을 하고 싶은데 친구에게 말하기 어려울 때
+
+【사랑의 법정】
+・대화 캡처를 고르거나 텍스트를 붙여넣기만 하면 끝
+・변호인(호감파)과 검사(신중파)가 증거를 두고 맞붙어요
+・판사가 호감도와 이유, 결정적 증거를 알려 줘요
+・다음 한 걸음과 바로 보낼 수 있는 답장도 제안해요
+・판단할 내용이 부족하면 ‘증거 불충분’이라고 솔직하게 말해요
+
+【사건 기록과 재심】
+・상대별로 판결을 기록
+・새 대화를 더해 재심하면 호감도 변화가 보여요
+・홈 화면 위젯 지원
+
+【친구 배심원】
+・링크를 보내면 친구가 앱 없이 투표할 수 있어요
+・공개되는 건 AI 요약뿐. 7일 뒤 사라지고 언제든 내릴 수 있어요
+
+【요금】
+・매일 1회 무료. 판결과 이유를 모두 볼 수 있어요
+・더 하고 싶다면 광고를 보고 1회 추가하거나 재판 이용권 5회(1회 결제)를 구매하세요
+・전담 변호인(월간 자동 갱신)은 광고 없이 하루 20회까지
+・실패한 재판은 횟수가 줄지 않아요
+
+【개인정보】
+・사랑의 법정에서는 캡처를 기기 안에서 글자로 바꾸며 이미지는 보내지 않아요
+・확인한 글자와 추가 설명만 판결을 위해 Google의 AI(Gemini)로 보내요. 사진 판정에서는 선택한 사진을 보내요
+・등록한 이름과 전화번호는 보내기 전에 자동으로 가려요
+・사건 기록은 기기 안에 저장돼요
+
+【안내】
+만 18세 이상을 위한 앱이에요. AI의 판정은 재미와 참고용이며 상대의 마음을 보장하지 않아요.
+
+전담 변호인은 매월 자동으로 갱신돼요. 기간이 끝나기 24시간 전까지 해지하지 않으면 갱신되며, App Store 계정 설정에서 언제든 해지할 수 있어요.
+
+이용 약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+▼ キーワード
+```
+그린라이트,톡,캡처,메시지,고백,읽씹,안읽씹,심리,궁합,커플,소개팅,썸남,썸녀,남사친,여사친,데이트,밀당,연락,연애코치,관계,남자친구,여자친구,고민,텍스트,재판,배심원,투표
+```
+
+▼ このバージョンの最新情報
+```
+사랑의 법정이 열렸어요.
+
+・AI 변호인과 검사가 대화 속 메시지를 증거로 맞붙어요
+・판사가 근거와 다음 한 걸음을 담아 호감도를 선고해요
+・캡처는 기기 안에서 읽고 이미지는 보내지 않아요
+・사건 기록과 재심으로 호감도 변화를 볼 수 있어요
+・친구를 배심원으로 초대해 투표를 받을 수 있어요
+・한국어를 지원해요
+・만 18세 이상 대상으로 바뀌었어요
+```
+
+### Español (México)
+
+▼ 名前
+```
+Señal de Amor IA: ¿Le gusto?
+```
+
+▼ サブタイトル
+```
+Test de crush: analiza tu chat
+```
+
+▼ プロモーション用テキスト
+```
+¿Le gustas o solo es amable? Dos abogados de IA debaten tu chat citando lo que se dijo, y el tribunal mide el interés. Un juicio gratis al día y tus amigos votan.
+```
+
+▼ 説明
+```
+¿Un «jaja, sí» es interés o pura cortesía?
+
+Señal de Amor IA lleva a tu crush a juicio. Presenta un chat como prueba y mira las dos lecturas, la optimista y la dura, siempre con citas de lo que de verdad se dijo.
+
+CUÁNDO USARLA
+• Te responde, pero no sabes si le gustas o solo es amable
+• Te dejó en visto y no sabes qué escribir después
+• Quieres una segunda opinión sobre esas señales mixtas
+
+JUZGADO DEL AMOR
+• Elige capturas del chat o pega el texto
+• La defensa dice que le gustas. La fiscalía dice que no tan rápido
+• El tribunal da un nivel de interés, los motivos y la prueba decisiva
+• Recibes un próximo paso y una respuesta lista para enviar
+• Si no hay suficiente información, te lo decimos
+
+CASOS
+• Guarda los veredictos de cada persona
+• Añade mensajes nuevos y reabre el caso para ver cómo cambian las señales
+• Incluye widget para la pantalla de inicio
+
+JURADO DE AMIGOS
+• Envía un enlace y tus amigos votan sin la app
+• Solo se comparte un resumen de la IA. Desaparece a los 7 días y puedes retirarlo cuando quieras
+
+PRECIOS
+• Un juicio gratis al día, con el veredicto completo y los motivos
+• ¿Quieres más? Mira un anuncio para ganar uno, o compra 5 juicios (pago único)
+• Abogado Personal (plan mensual con renovación automática): sin anuncios y hasta 20 juicios al día
+• Un juicio fallido nunca se descuenta
+
+PRIVACIDAD
+• En el Juzgado del Amor, las capturas se convierten en texto en tu dispositivo. Las imágenes no se envían
+• Solo el texto que confirmas y tu nota se envían a la IA de Google (Gemini) para crear el veredicto. En el modo foto se envían las fotos que elijas
+• Los nombres que indiques y los teléfonos se ocultan antes de enviar
+• Los casos se quedan en tu dispositivo
+
+TEN EN CUENTA
+Para mayores de 18 años. Los veredictos son para entretenimiento y referencia, y no garantizan lo que siente la otra persona.
+
+Abogado Personal se renueva cada mes salvo que canceles al menos 24 horas antes de que termine el periodo. Puedes cancelar cuando quieras en los ajustes de tu cuenta del App Store.
+
+Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+▼ キーワード
+```
+señales,conversación,mensajes,interés,ligar,coqueteo,citas,pareja,relación,novio,novia,consejos
+```
+
+▼ このバージョンの最新情報
+```
+Se abre el Juzgado del Amor.
+
+• Dos abogados de IA debaten tu chat con mensajes reales como prueba
+• El tribunal da un nivel de interés, los motivos y tu próximo paso
+• Las capturas se leen en tu dispositivo y las imágenes no se envían
+• Los casos y las reaperturas muestran cómo cambian las señales
+• Invita a tus amigos al jurado para que voten
+• Ahora en español
+• La app es ahora para mayores de 18 años
+```
+
+### Español (España)
+
+▼ 名前
+```
+Señal de Amor IA: ¿Le gusto?
+```
+
+▼ サブタイトル
+```
+Test de crush: analiza tu chat
+```
+
+▼ プロモーション用テキスト
+```
+¿Le gustas o solo es amable? Dos abogados de IA debaten tu chat citando lo que se dijo, y el tribunal mide el interés. Un juicio gratis al día y tus amigos votan.
+```
+
+▼ 説明
+```
+¿Un «jaja, sí» es interés o pura cortesía?
+
+Señal de Amor IA lleva a tu crush a juicio. Presenta un chat como prueba y mira las dos lecturas, la optimista y la dura, siempre con citas de lo que de verdad se dijo.
+
+CUÁNDO USARLA
+• Te responde, pero no sabes si le gustas o solo es amable
+• Te dejó en visto y no sabes qué escribir después
+• Quieres una segunda opinión sobre esas señales mixtas
+
+JUZGADO DEL AMOR
+• Elige capturas del chat o pega el texto
+• La defensa dice que le gustas. La fiscalía dice que no tan rápido
+• El tribunal da un nivel de interés, los motivos y la prueba decisiva
+• Recibes un próximo paso y una respuesta lista para enviar
+• Si no hay suficiente información, te lo decimos
+
+CASOS
+• Guarda los veredictos de cada persona
+• Añade mensajes nuevos y reabre el caso para ver cómo cambian las señales
+• Incluye widget para la pantalla de inicio
+
+JURADO DE AMIGOS
+• Envía un enlace y tus amigos votan sin la app
+• Solo se comparte un resumen de la IA. Desaparece a los 7 días y puedes retirarlo cuando quieras
+
+PRECIOS
+• Un juicio gratis al día, con el veredicto completo y los motivos
+• ¿Quieres más? Mira un anuncio para ganar uno, o compra 5 juicios (pago único)
+• Abogado Personal (plan mensual con renovación automática): sin anuncios y hasta 20 juicios al día
+• Un juicio fallido nunca se descuenta
+
+PRIVACIDAD
+• En el Juzgado del Amor, las capturas se convierten en texto en tu dispositivo. Las imágenes no se envían
+• Solo el texto que confirmas y tu nota se envían a la IA de Google (Gemini) para crear el veredicto. En el modo foto se envían las fotos que elijas
+• Los nombres que indiques y los teléfonos se ocultan antes de enviar
+• Los casos se quedan en tu dispositivo
+
+TEN EN CUENTA
+Para mayores de 18 años. Los veredictos son para entretenimiento y referencia, y no garantizan lo que siente la otra persona.
+
+Abogado Personal se renueva cada mes salvo que canceles al menos 24 horas antes de que termine el periodo. Puedes cancelar cuando quieras en los ajustes de tu cuenta del App Store.
+
+Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+▼ キーワード
+```
+señales,conversación,mensajes,interés,ligar,tonteo,ligue,mola,quedar,citas,pareja,relación,novio
+```
+
+▼ このバージョンの最新情報
+```
+Se abre el Juzgado del Amor.
+
+• Dos abogados de IA debaten tu chat con mensajes reales como prueba
+• El tribunal da un nivel de interés, los motivos y tu próximo paso
+• Las capturas se leen en tu dispositivo y las imágenes no se envían
+• Los casos y las reaperturas muestran cómo cambian las señales
+• Invita a tus amigos al jurado para que voten
+• Ahora en español
+• La app es ahora para mayores de 18 años
+```
+
+### Português (Brasil)
+
+▼ 名前
+```
+Sinal de Amor: Gosta de Mim?
+```
+
+▼ サブタイトル
+```
+IA analisa conversa do crush
+```
+
+▼ プロモーション用テキスト
+```
+Interesse ou só educação? Dois advogados de IA debatem a conversa citando o que foi dito, e o tribunal mede o interesse. Um julgamento grátis por dia.
+```
+
+▼ 説明
+```
+Um “haha, bora!” é interesse ou só educação?
+
+O Sinal de Amor leva seu crush a julgamento. Envie uma conversa como prova e veja as duas leituras, a otimista e a dura, sempre com trechos do que foi dito de verdade.
+
+QUANDO USAR
+• A pessoa responde, mas você não sabe se é interesse ou educação
+• Você ficou no vácuo e não sabe o que mandar depois
+• Você quer uma segunda opinião sobre esses sinais confusos
+
+TRIBUNAL DO AMOR
+• Escolha prints da conversa ou cole o texto
+• A defesa diz que tem interesse. A acusação pede calma
+• O tribunal dá o nível de interesse, os motivos e a prova decisiva
+• Você recebe um próximo passo e uma resposta pronta para enviar
+• Se não houver informação suficiente, a gente avisa
+
+CASOS
+• Guarde os veredictos de cada pessoa
+• Adicione novas mensagens e reabra o caso para ver como os sinais mudam
+• Inclui widget para a Tela de Início
+
+JÚRI DOS AMIGOS
+• Envie um link e os amigos votam sem o app
+• Só um resumo da IA é compartilhado. Ele some em 7 dias e você pode tirá-lo do ar quando quiser
+
+PREÇOS
+• Um julgamento grátis por dia, com veredicto completo e motivos
+• Quer mais? Veja um anúncio para ganhar um, ou compre 5 julgamentos (compra única)
+• Advogado Particular (plano mensal com renovação automática): sem anúncios e até 20 julgamentos por dia
+• Julgamento com falha nunca é descontado
+
+PRIVACIDADE
+• No Tribunal do Amor, os prints viram texto no seu aparelho. As imagens não são enviadas
+• Só o texto que você confirma e sua observação são enviados à IA do Google (Gemini) para criar o veredicto. No modo foto, as fotos escolhidas são enviadas
+• Os nomes que você indicar e os telefones são ocultados antes do envio
+• Os casos ficam no seu aparelho
+
+ATENÇÃO
+Para maiores de 18 anos. Os veredictos são para diversão e referência e não garantem o que a outra pessoa sente.
+
+O Advogado Particular é renovado todo mês, a menos que você cancele pelo menos 24 horas antes do fim do período. Você pode cancelar quando quiser nos ajustes da sua conta da App Store.
+
+Termos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+▼ キーワード
+```
+teste,ele,ela,paquera,flerte,mensagem,relacionamento,interesse,namoro,ficante,print,resposta,sinais
+```
+
+▼ このバージョンの最新情報
+```
+O Tribunal do Amor está aberto.
+
+• Dois advogados de IA debatem a conversa usando mensagens reais como prova
+• O tribunal dá o nível de interesse, os motivos e o próximo passo
+• Os prints são lidos no seu aparelho e as imagens não são enviadas
+• Casos e reaberturas mostram como os sinais mudam
+• Convide os amigos para votar no júri
+• Agora em português
+• O app agora é para maiores de 18 anos
 ```
 
 ## 3. 課金アイテム
@@ -353,6 +712,9 @@ AI辯護方與檢方圍繞你和對方的聊天當庭對決，以真實發言為
 | English | 5 Trial Tickets / One-time purchase. 5 trials, no expiry | Personal Attorney / No ads and up to 20 trials a day |
 | 简体中文 | 审理券5次 / 一次性购买，5次审理，永不过期 | 专属律师（月度） / 无广告，每天最多审理20次 |
 | 繁體中文 | 審理券5次 / 一次性購買，5次審理，永不過期 | 專屬律師（月付） / 無廣告，每天最多審理20次 |
+| 한국어 | 재판 이용권 5회 / 1회 결제로 기한 없이 5회 재판할 수 있어요 | 전담 변호인 (월간) / 광고 없이 하루 20회까지 재판할 수 있어요 |
+| Español | 5 juicios / Pago único. 5 juicios sin caducidad | Abogado Personal / Sin anuncios y hasta 20 juicios al día |
+| Português | 5 julgamentos / Compra única. 5 julgamentos sem validade | Advogado Particular / Sem anúncios e até 20 julgamentos/dia |
 
 ## 4. App のプライバシー
 
@@ -394,6 +756,8 @@ VOTING PAGES: contain only an AI-written summary, created by our server with ins
 SAFETY: if a chat shows violence, coercion, self-harm or a minor, the app gives no score or reply. If the other person has clearly said no, it advises stepping back.
 
 NEW IN 3.2: after friends vote, the home screen shows a banner with the number of new votes the next time the app is opened (no push notifications). "Share the verdict" lets the user pick between a card with only the score and a card with the AI summary. Settings has a link to write a review; there is no reward for reviews.
+
+NEW IN 3.3: the app is now also available in Korean, Spanish and Brazilian Portuguese. Pasted chat exports that start with a date and time are read correctly. No new data is collected and no features were removed.
 
 ADS: in the EEA, the UK and Switzerland, Google's consent form (User Messaging Platform) appears at launch before any ad is requested, and "Ad privacy choices" appears in Settings. The app does not use the App Tracking Transparency prompt or the IDFA.
 

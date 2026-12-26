@@ -47,6 +47,9 @@ enum Transcript {
         case "ja":      return ["ja-JP", "en-US"]
         case "zh-Hans": return ["zh-Hans", "en-US"]
         case "zh-Hant": return ["zh-Hant", "en-US"]
+        case "ko":      return ["ko-KR", "en-US"]
+        case "es":      return ["es-ES", "en-US"]
+        case "pt-BR":   return ["pt-BR", "en-US"]
         default:        return ["en-US"]
         }
     }
@@ -84,13 +87,19 @@ enum Transcript {
         }
     }
 
-    private static let noise: [NSRegularExpression] = [
-        #"^(既読|已读|已讀|Read|Delivered|Seen|送信済み)?\s*\d{0,3}\s*((午前|午後|上午|下午|AM|PM)\s*)?\d{1,2}[:：]\d{2}(\s*(AM|PM))?\s*(既読|已读|已讀)?$"#,
-        #"^(既読|已读|已讀|Read|Delivered|Seen|送信済み)\s*\d{0,3}$"#,
-        #"^(今日|昨日|昨天|今天|Today|Yesterday)$"#,
+    private static let noise: [NSRegularExpression] = {
+        let read = "既読|已读|已讀|Read|Delivered|Seen|送信済み|읽음|안읽음|전송됨|Leído|Visto|Entregado|Enviado|Lida|Lido|Entregue"
+        let half = #"午前|午後|上午|下午|오전|오후|AM|PM|[ap]\.?\s?m\.?"#
+        return [
+        "^(\(read))?\\s*\\d{0,3}\\s*((\(half))\\s*)?\\d{1,2}[:：]\\d{2}(\\s*(\(half)))?\\s*(\(read)|✓+)?$",
+        "^(\(read))\\s*\\d{0,3}$",
+        #"^(今日|昨日|昨天|今天|Today|Yesterday|오늘|어제|Hoy|Ayer|Hoje|Ontem)$"#,
         // 日付だけの行。「8/3どう？」のような発言は残す
         #"^(\d{4}[./年-]\s?)?\d{1,2}[./月-]\s?\d{1,2}日?\s*([(（].{1,3}[)）]|[月火水木金土日]曜日?|星期.|週.|周.)?$"#,
-    ].map { try! NSRegularExpression(pattern: $0, options: .caseInsensitive) }
+        #"^(\d{4}년\s?)?\d{1,2}월\s?\d{1,2}일\s*([(（]?[월화수목금토일](요일)?[)）]?)?$"#,
+        #"^\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre|janeiro|fevereiro|março|maio|junho|julho|setembro|outubro|novembro|dezembro)( de \d{4})?$"#,
+        ]
+    }().map { try! NSRegularExpression(pattern: $0, options: .caseInsensitive) }
 
     static func isNoise(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -101,12 +110,23 @@ enum Transcript {
 
     // MARK: 貼り付けた文章 → 発言
 
+    /// WhatsApp やカカオトークの書き出しに付く日時を外し、「名前: 本文」にそろえる
+    static func unstamped(_ line: String) -> String {
+        let time = #"\d{1,2}:\d{2}(:\d{2})?(\s*[AaPp]\.?\s?[Mm]\.?)?"#
+        return line
+            .replacingOccurrences(of: "^[\\u200E\\u202A]+", with: "", options: .regularExpression)
+            // [지수] [오후 3:12] 내용
+            .replacingOccurrences(of: #"^\[([^\]]{1,20})\] \[[^\]:]{0,4}"# + time + #"\] (?=.)"#, with: "$1: ", options: .regularExpression)
+            // [26/12/26, 15:12:01] Ana: hola ／ 26/12/26 15:12 - Ana: hola ／ 2026년 12월 26일 오후 3:12, 지수 : 내용
+            .replacingOccurrences(of: #"^\[?\d{1,4}[./년-][^:\[\]]{0,24}?"# + time + #"(\]\s*|\s+-\s+|,\s+)(?=[^:]{1,20}\s?:\s*\S)"#, with: "", options: .regularExpression)
+    }
+
     /// 「名前: 本文」や、書き出したトーク（時刻⇥名前⇥本文）を読む。最初に出た人を相手とみなす
     static func parse(_ pasted: String) -> [ChatLine] {
         var first: String?
         var out: [ChatLine] = []
         for raw in pasted.components(separatedBy: .newlines) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            let line = unstamped(raw.trimmingCharacters(in: .whitespaces))
             if isNoise(line) { continue }
             var name: String?, body = line
             let tabs = line.components(separatedBy: "\t")
@@ -174,8 +194,10 @@ enum Transcript {
         for name in names.sorted(by: { $0.count > $1.count }) {
             var pattern = NSRegularExpression.escapedPattern(for: name)
             // 英数字の名前は単語としてだけ伏せる（「K」で「milk」を壊さない）
-            if name.first.map({ $0.isASCII }) == true { pattern = "(?<![A-Za-z0-9])" + pattern }
-            if name.last.map({ $0.isASCII }) == true { pattern += "(?![A-Za-z0-9])" }
+            // 「mañana」の「ana」のように、アクセント付きの文字に続く場合も単語の途中とみなす
+            let word = #"[\p{Latin}0-9]"#
+            if name.first.map({ String($0).range(of: word, options: .regularExpression) != nil }) == true { pattern = "(?<!\(word))" + pattern }
+            if name.last.map({ String($0).range(of: word, options: .regularExpression) != nil }) == true { pattern += "(?!\(word))" }
             out = out.replacingOccurrences(of: pattern, with: mask, options: [.regularExpression, .caseInsensitive])
         }
         if let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue

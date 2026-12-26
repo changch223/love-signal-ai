@@ -1,0 +1,4 @@
+"score_label" = "Nível de interesse (palpite da IA)";
+"widget_name" = "Pulso do crush";
+"widget_desc" = "Mostra o nível de interesse do seu último caso.";
+"widget_empty" = "Nenhum caso ainda";

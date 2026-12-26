@@ -1,0 +1,4 @@
+"score_label" = "호감도 (AI의 추측)";
+"widget_name" = "썸 맥박";
+"widget_desc" = "가장 최근 사건의 호감도를 보여 줘요.";
+"widget_empty" = "아직 사건이 없어요";

@@ -1,0 +1,4 @@
+"score_label" = "Nivel de interés (según la IA)";
+"widget_name" = "Pulso del crush";
+"widget_desc" = "Muestra el nivel de interés de tu último caso.";
+"widget_empty" = "Aún no hay casos";

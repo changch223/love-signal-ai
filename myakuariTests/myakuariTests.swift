@@ -87,6 +87,29 @@ final class TranscriptTests: XCTestCase {
         XCTAssertEqual(Transcript.parse("https://example.com/a").first?.text, "https://example.com/a")
     }
 
+    /// 韓国・中南米・ブラジルで使われるトークの書き出しと、画面の時刻や既読
+    func testParseExportsFromOtherCountries() {
+        let exports = [
+            "[지수] [오후 3:12] 언제 시간 돼?\n[민호] [오후 3:15] 토요일 7:30 어때?",
+            "2026년 12월 26일 오후 3:12, 지수 : 언제 시간 돼?\n2026년 12월 26일 오후 3:15, 민호 : 토요일 7:30 어때?",
+            "[26/12/26, 15:12:01] Ana: ¿Cuándo puedes?\n[26/12/26, 15:15:40] Leo: ¿El sábado a las 7:30?",
+            "26/12/2026 15:12 - Ana: Quando você pode?\n26/12/2026 15:15 - Leo: Sábado 7:30?",
+            "[12/26/26, 3:12:01 PM] Ana: When?\n[12/26/26, 3:15:40 PM] Leo: Saturday 7:30?",
+        ]
+        for text in exports {
+            let lines = Transcript.parse(text)
+            XCTAssertEqual(lines.map(\.who), [.them, .me], text)
+            XCTAssertTrue(lines.last?.text.contains("7:30") == true, text)
+            XCTAssertFalse(lines.contains { $0.text.contains("Ana") || $0.text.contains("지수") || $0.text.contains("15:1") }, text)
+        }
+        for t in ["오후 3:12", "읽음", "어제", "2026년 12월 26일 토요일", "3:12 p. m.", "Leído", "Visto 15:12", "26 de diciembre de 2026", "Ontem", "15:12 ✓✓"] {
+            XCTAssertTrue(Transcript.isNoise(t), t)
+        }
+        for t in ["12월 26일 어때?", "오늘 뭐해?", "Hoy no puedo", "Visto bueno", "26/12 ¿puedes?", "Ayer te vi"] {
+            XCTAssertFalse(Transcript.isNoise(t), t)
+        }
+    }
+
     func testMasking() {
         let out = Transcript.masked("田中さん 090-1234-5678 a.b@example.com https://x.com/abc @k_love 太郎",
                                     names: ["田中", "太郎"])
@@ -100,6 +123,8 @@ final class TranscriptTests: XCTestCase {
     func testMaskingKeepsWordsIntact() {
         XCTAssertEqual(Transcript.masked("I like milk, ok K?", names: ["K"]), "I like milk, ok 〇〇?")
         XCTAssertEqual(Transcript.masked("Kenさん、田中さん", names: Transcript.names(from: "Ken、田中 太郎")), "〇〇さん、〇〇さん")
+        XCTAssertEqual(Transcript.masked("Mañana veo a Ana y a José", names: ["Ana", "José"]), "Mañana veo a 〇〇 y a 〇〇")
+        XCTAssertEqual(Transcript.masked("지민이랑 갈게", names: ["지민"]), "〇〇이랑 갈게")
         let sentence = "I can pick you up from the station after work"
         XCTAssertEqual(Transcript.masked(sentence, names: Transcript.names(from: "The guy from work")), sentence)
     }
@@ -258,7 +283,7 @@ final class CourtTests: XCTestCase {
 
     func testEveryLanguageHasTheSameKeysAndPlaceholders() throws {
         var tables: [String: [String: String]] = [:]
-        for l in ["ja", "en", "zh-Hans", "zh-Hant"] {
+        for l in ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es", "pt-BR"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: l))
             tables[l] = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
         }

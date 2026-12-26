@@ -1,0 +1,3 @@
+CFBundleDisplayName = "썸 판결 AI";
+
+NSPhotoLibraryAddUsageDescription = "결과 이미지를 사진 앱에 저장하는 데 사용해요.";

@@ -161,7 +161,10 @@ final class myakuariUITests: XCTestCase {
         shot("ad_consent")
         agree.tap()
         XCTAssertTrue(app.buttons["open_court"].waitForExistence(timeout: 10))
-        app.buttons["Settings"].tap()
+        // 同意画面が閉じきるまでは、設定ボタンを押しても届かない
+        let settings = app.buttons["Settings"]
+        wait(for: [expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: settings)], timeout: 15)
+        settings.tap()
         let options = app.buttons["settings_ads"]
         XCTAssertTrue(options.waitForExistence(timeout: 10))
         shot("ad_settings")
