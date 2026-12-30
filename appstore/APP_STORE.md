@@ -25,6 +25,7 @@ App Store Connect に入力する文面です。`▼` の下がそのまま貼�
 - 検索に使われるのは名前、サブタイトル、キーワード欄。同じ言葉を重ねて入れない（説明文は使われない）
 - 名前の「恋愛診断」「戀愛測驗」は外さない。2026-12-26 の時点で、台湾の「戀愛測驗」は3位、日本の「脈あり」は6位
 - 同じ日の順位: 日本「脈なし」12位、「片思い 診断」62位、「トーク分析」71位、「トーク 診断」78位。「恋愛診断」「恋愛相談」「片思い」「既読無視」は200位以内になし。米国は調べた語すべてで圏外
+- 「無料」「free」などの価格の表記は、スクリーンショット（写り込むアプリ画面も含む）、名前、サブタイトル、プロモーション用テキストに入れない。書いてよいのは説明だけ（2026-12-30 にガイドライン 2.3.7 で却下）
 - 他社の商標（LINE など）と、アプリにない機能（占いなど）は入れない
 
 ### 日本語
@@ -41,7 +42,7 @@ App Store Connect に入力する文面です。`▼` の下がそのまま貼�
 
 ▼ プロモーション用テキスト
 ```
-その返信、脈あり？脈なし？ 気になる人とのトークをAIの弁護側と検察側が分析し、裁判長が脈あり度を言い渡します。毎日1回無料。友だちにも投票してもらえます。
+その返信、脈あり？脈なし？ 気になる人とのトークをAIの弁護側と検察側が分析し、裁判長が脈あり度を言い渡します。友だちにも投票してもらえます。
 ```
 
 ▼ 説明
@@ -127,7 +128,7 @@ Mixed signals? Chat analyzer
 
 ▼ プロモーション用テキスト
 ```
-Into you, or just being nice? Two AI lawyers argue over your chat, quoting what was actually said, and the judge scores the interest. One free trial a day.
+Into you, or just being nice? Two AI lawyers argue over your chat, quoting what was actually said, and the judge scores the interest. Friends can vote too.
 ```
 
 ▼ 説明
@@ -213,7 +214,7 @@ Love Court is now in session.
 
 ▼ プロモーション用テキスト
 ```
-TA的回复，是有戏还是没戏？AI辩护方与控方分析你们的聊天，由审判长判断好感度。每天免费1次，还能邀请朋友投票。
+TA的回复，是有戏还是没戏？AI辩护方与控方分析你们的聊天，由审判长判断好感度。还能邀请朋友投票。
 ```
 
 ▼ 説明
@@ -299,7 +300,7 @@ TA的回复，是有戏还是没戏？AI辩护方与控方分析你们的聊天�
 
 ▼ プロモーション用テキスト
 ```
-對方的回覆，是有戲還是沒戲？AI辯護方與檢方分析你們的聊天，由審判長判斷好感度。每天免費1次，還能邀請朋友投票。
+對方的回覆，是有戲還是沒戲？AI辯護方與檢方分析你們的聊天，由審判長判斷好感度。還能邀請朋友投票。
 ```
 
 ▼ 説明
@@ -385,7 +386,7 @@ TA的回复，是有戏还是没戏？AI辩护方与控方分析你们的聊天�
 
 ▼ プロモーション用テキスト
 ```
-그 답장, 썸일까 예의일까? AI 변호인과 검사가 대화를 분석하고 판사가 호감도를 선고해요. 매일 1회 무료. 친구에게 투표도 받을 수 있어요.
+그 답장, 썸일까 예의일까? AI 변호인과 검사가 대화를 분석하고 판사가 호감도를 선고해요. 친구에게 투표도 받을 수 있어요.
 ```
 
 ▼ 説明
@@ -467,7 +468,7 @@ Test de crush: analiza tu chat
 
 ▼ プロモーション用テキスト
 ```
-¿Le gustas o solo es amable? Dos abogados de IA debaten tu chat citando lo que se dijo, y el tribunal mide el interés. Un juicio gratis al día y tus amigos votan.
+¿Le gustas o solo es amable? Dos abogados de IA debaten tu chat citando lo que se dijo, y el tribunal mide el interés. Tus amigos también pueden votar.
 ```
 
 ▼ 説明
@@ -549,7 +550,7 @@ Test de crush: analiza tu chat
 
 ▼ プロモーション用テキスト
 ```
-¿Le gustas o solo es amable? Dos abogados de IA debaten tu chat citando lo que se dijo, y el tribunal mide el interés. Un juicio gratis al día y tus amigos votan.
+¿Le gustas o solo es amable? Dos abogados de IA debaten tu chat citando lo que se dijo, y el tribunal mide el interés. Tus amigos también pueden votar.
 ```
 
 ▼ 説明
@@ -631,7 +632,7 @@ IA analisa conversa do crush
 
 ▼ プロモーション用テキスト
 ```
-Interesse ou só educação? Dois advogados de IA debatem a conversa citando o que foi dito, e o tribunal mede o interesse. Um julgamento grátis por dia.
+Interesse ou só educação? Dois advogados de IA debatem a conversa citando o que foi dito, e o tribunal mede o interesse. Seus amigos também podem votar.
 ```
 
 ▼ 説明
